@@ -74,8 +74,10 @@ label.rng .lh{display:flex;justify-content:space-between;gap:8px}
 .vsep{width:1px;height:22px;background:rgba(255,255,255,.1)}
 .navlinks{display:flex;gap:24px;margin-left:auto;font-size:13px;font-weight:500}
 .navlinks a[aria-current]{color:var(--hi)}
-.hsel{display:flex;gap:6px}
-#preset{max-width:210px;text-overflow:ellipsis}
+.hsel{display:flex;gap:4px}
+.pill select{min-height:26px;font-size:12px;padding:0 6px;background:transparent;border-color:transparent;color:var(--ink)}.pill select:hover{border-color:rgba(255,255,255,.14)}
+.psep{width:1px;height:14px;background:rgba(255,255,255,.14)}
+#preset{max-width:190px;text-overflow:ellipsis}
 .pane{position:absolute;inset:0}
 .fig{position:relative}
 #scenebox,#defbox{position:absolute;inset:0;overflow:hidden;background:#050507}
@@ -94,7 +96,7 @@ label.rng .lh{display:flex;justify-content:space-between;gap:8px}
 .tg[aria-pressed=true]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14);color:var(--hi)}
 .mid>*,.midbot>*{pointer-events:auto}
 .midbot{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
-.pill{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:8px;font-size:12.5px;color:var(--mute)}
+.pill{display:flex;align-items:center;gap:8px;padding:3px 6px 3px 12px;border-radius:8px;font-size:12.5px;color:var(--mute)}
 #live{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
 .side-l h2,.side-r h2{margin:0;font-size:15px;font-weight:600}
 .side-l>p{margin:-10px 0 0;font-size:12.5px;line-height:1.45;color:var(--mute)}
@@ -239,22 +241,10 @@ footer{border-top:1px solid var(--line);color:var(--mute2);font-size:13px}
 <section class="app nodet" id="estudio">
 <header class="glass">
  <button class="tg" id="tg-l" aria-pressed="true" aria-label="Mostrar ou recolher o painel da esquerda" title="Painel da esquerda (tecla [)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg></button>
- <div class="brand"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><ellipse cx="13" cy="15" rx="11.5" ry="5" stroke="#FAFAFA" stroke-opacity=".35"/><ellipse cx="13" cy="15.8" rx="7" ry="2.9" stroke="#FAFAFA" stroke-opacity=".6"/><circle cx="13" cy="10" r="3.6" fill="#FAFAFA"/></svg><h1 style="font-size:15px;font-weight:600">Poços gravitacionais</h1></div>
+ <a class="brand" href="#estudio" title="Voltar ao estúdio"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><ellipse cx="13" cy="15" rx="11.5" ry="5" stroke="#FAFAFA" stroke-opacity=".35"/><ellipse cx="13" cy="15.8" rx="7" ry="2.9" stroke="#FAFAFA" stroke-opacity=".6"/><circle cx="13" cy="10" r="3.6" fill="#FAFAFA"/></svg><h1 style="font-size:15px;font-weight:600">Poços gravitacionais</h1></a>
  <div class="vsep"></div>
  <div class="seg-g" role="tablist" aria-label="Modo de visualização"><button role="tab" id="tab-sim" aria-selected="true">Sistema em 3D</button><button role="tab" id="tab-def" aria-selected="false">Deformação do plano</button></div>
- <nav class="navlinks" aria-label="Seções"><a href="#estudio" aria-current="page">Estúdio 3D</a><a href="#contexto">Contexto</a><a href="#modelagem">Modelagem</a><a href="#limites">Limites</a><a href="#conclusao">Conclusão</a></nav>
- <div class="hsel" id="simsel">
-  <select id="preset" aria-label="Cenário">
-   <option value="solar">Sistema Solar</option>
-   <option value="binaria">Estrela binária e planetas inclinados</option>
-   <option value="exoticos">Pulsar, anã branca e planeta de lava</option>
-   <option value="oito">Três corpos em oito</option>
-   <option value="buraco">Buraco negro e disco de asteroides</option>
-   <option value="troianos">Troianos nos pontos de Lagrange</option>
-   <option value="vazio">Construa o seu (uma estrela)</option>
-  </select>
-  <select id="vis" aria-label="Estilo visual"><option value="arcade">Poço suave</option><option value="real">Poço profundo</option></select>
- </div>
+ <nav class="navlinks" aria-label="Seções"><a href="#contexto">Contexto</a><a href="#modelagem">Modelagem</a><a href="#limites">Limites</a><a href="#conclusao">Conclusão</a></nav>
  <button class="tg" id="tg-r" aria-pressed="true" aria-label="Mostrar ou recolher o painel da direita" title="Painel da direita (tecla ])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/></svg></button>
 </header>
 
@@ -281,7 +271,7 @@ footer{border-top:1px solid var(--line);color:var(--mute2);font-size:13px}
  </aside>
 
  <div class="lay mid">
-  <div class="glass pill"><span id="live" aria-hidden="true"></span><span class="num" id="hud"></span></div>
+  <div class="glass pill"><span id="live" aria-hidden="true"></span><span class="num" id="hud"></span><span class="psep"></span><span class="hsel" id="simsel"><select id="preset" aria-label="Cenário"><option value="solar">Sistema Solar</option><option value="binaria">Estrela binária e planetas inclinados</option><option value="exoticos">Pulsar, anã branca e planeta de lava</option><option value="oito">Três corpos em oito</option><option value="buraco">Buraco negro e disco de asteroides</option><option value="troianos">Troianos nos pontos de Lagrange</option><option value="vazio">Construa o seu (uma estrela)</option></select><select id="vis" aria-label="Estilo visual"><option value="arcade">Poço suave</option><option value="real">Poço profundo</option></select></span></div>
   <button class="glass chip" id="c-open">ⓘ Mostrar dados</button>
   <div class="glass" id="card"><div class="cardbar"><button class="chip" id="c-back">← Visão geral</button><span class="sp"></span><button class="chip" id="c-min" aria-pressed="false" title="Recolher (tecla I)">Recolher ▴</button><button class="chip" id="c-x" aria-label="Fechar dados" title="Fechar dados">✕</button></div>
    <h2 id="c-name"></h2><p class="sub" id="c-type"></p><p id="c-desc"></p>
@@ -350,6 +340,9 @@ footer{border-top:1px solid var(--line);color:var(--mute2);font-size:13px}
   <details class="sec"><summary>Sistema</summary>
    <div class="fxs" id="fx-sys"></div>
    <ul id="log"></ul></details>
+  <details class="sec" open><summary>Integral de linha: trabalho da gravidade</summary>
+   <div class="fxs" id="fx-work"></div>
+   <p class="note">Soma, a cada passo da simulação, F · Δr pela regra do trapézio. Como F = −∇V, o resultado bate com ΔK e quase só depende do ponto inicial e do final. Recomeça quando a velocidade é alterada à mão.</p></details>
   <details class="sec"><summary>Marés por multiplicadores de Lagrange</summary>
    <canvas id="tide" aria-label="Pontos de maré na superfície do astro selecionado"></canvas>
    <div class="fxs" id="fx-tide"></div>
@@ -455,8 +448,13 @@ tipo = D &lt; 0 ? 'sela' : (Fxx &gt; 0 ? 'mínimo' : 'máximo');</pre>
 J = [[H - 2λI, -2(X-P)], [2(X-P)ᵀ, 0]]   <span class="c">// J·Δ = -F</span></pre>
   <p class="see">No estúdio: cartão Marés.</p></div>
 </div>
-<div class="panel" style="margin-top:14px"><h3><small style="display:block;font:500 13px Geist;color:var(--gold);margin-bottom:4px">Extra: integrais</small>Integração numérica e conservação de energia</h3>
-<p>As trajetórias vêm de integrar X″ = −∇V com o método de Verlet (velocidade), que preserva bem a energia. Como a força é um gradiente, o trabalho ∫ F · dr só depende das pontas e vale −ΔU, então E = K + U fica constante. O cartão Sistema mostra a variação de E.</p></div>
+<div class="panel topic" style="margin-top:14px"><h3><small>Integrais</small>Trabalho, massa, escape e energia de ligação</h3>
+<p>A gravidade também se lê com integrais. Todas aparecem no estúdio como fórmula ⟶ resultado, calculadas pela regra de Simpson ou do trapézio e comparadas com a fórmula fechada.</p>
+<div class="f">W = ∫<sub>C</sub> F · dr = ∫<sub>C</sub> −m∇V · dr = ΔK</div>
+<p><b>Integral de linha</b> (painel da direita): a cada passo a simulação soma F · Δr ao longo do caminho do astro. O total bate com a variação da energia cinética (teorema trabalho-energia), e como F é um gradiente o resultado depende quase só das pontas. As trajetórias vêm de integrar X″ = −∇V com o método de Verlet, que conserva E = K + U.</p>
+<div class="f">M = ∫₀<sup>2π</sup>∫₀<sup>π</sup>∫₀<sup>R</sup> ρ r² sen φ dr dφ dθ &nbsp;·&nbsp; W/m = ∫<sub>R</sub><sup>∞</sup> GM/r² dr = GM/R &nbsp;·&nbsp; U = −3GM²/(5R)</div>
+<p><b>Integral tripla, imprópria e de energia</b> (aba Deformação): a massa vem da densidade integrada em coordenadas esféricas; o trabalho para escapar é uma integral até o infinito que converge (e dá a velocidade de escape); a energia de ligação soma o trabalho de montar o astro casca por casca.</p>
+<p class="see">No estúdio: seção Integral de linha e aba Deformação.</p></div>
 </div></section>
 
 <section class="band alt" id="limites"><div class="wrap">
@@ -721,8 +719,10 @@ function collide(){let changed=false;
   if(small.m>0||small.kind==='probe'||small.kind==='comet'||sel===small)logEv(small.name+(big.kind==='bh'?' caiu no ':' colidiu com ')+big.name);
   if(sel===small)sel=big;removeBody(small);changed=true;j--;}
  if(changed){accAll();E0=energy().E;fillSel();}}
-function step(dt){for(const b of B){if(b.held)continue;b.v[0]+=b.a[0]*dt/2;b.v[1]+=b.a[1]*dt/2;b.v[2]+=b.a[2]*dt/2;b.p[0]+=b.v[0]*dt;b.p[1]+=b.v[1]*dt;b.p[2]+=b.v[2]*dt;}
- accAll();for(const b of B){if(b.held)continue;b.v[0]+=b.a[0]*dt/2;b.v[1]+=b.a[1]*dt/2;b.v[2]+=b.a[2]*dt/2;}simT+=dt;}
+function wReset(b){b.w=0;b.wn=0;b.K0=0.5*dot(b.v,b.v);b.P0=[...b.p];b.wt=simT;}
+function step(dt){for(const b of B){if(b.held||!b._vE||b._vE[0]!==b.v[0]||b._vE[1]!==b.v[1]||b._vE[2]!==b.v[2])wReset(b);b._aO=[...b.a];b._pO=[...b.p];}
+ for(const b of B){if(b.held)continue;b.v[0]+=b.a[0]*dt/2;b.v[1]+=b.a[1]*dt/2;b.v[2]+=b.a[2]*dt/2;b.p[0]+=b.v[0]*dt;b.p[1]+=b.v[1]*dt;b.p[2]+=b.v[2]*dt;}
+ accAll();for(const b of B){if(b.held)continue;b.v[0]+=b.a[0]*dt/2;b.v[1]+=b.a[1]*dt/2;b.v[2]+=b.a[2]*dt/2;const dr=sub(b.p,b._pO);b.w+=0.5*(dot(b._aO,dr)+dot(b.a,dr));b.wn++;b._vE=[...b.v];}simT+=dt;}
 
 /* ---------- calculus ---------- */
 function ext(P,excl,eps=EPS){let V=0;const g=[0,0,0],H=[[0,0,0],[0,0,0],[0,0,0]];const e2=eps*eps;
@@ -856,9 +856,11 @@ const FXS={
   ['c-sum','Regra da cadeia','dV/dt = ∇<sub>P</sub>V · v + Σ ∇<sub>P<sub>j</sub></sub>V · v<sub>j</sub>'],['c-num','Conferência numérica','dV/dt ≈ [V(t + h) − V(t − h)] / 2h']],
  'fx-sys':[['s-t','Tempo','anos = t / T<sub>Terra</sub>'],['s-n','Astros','N'],['s-e','Energia (integral do movimento)','E = K + U = Σ ½m<sub>i</sub>|v<sub>i</sub>|² − Σ m<sub>i</sub>m<sub>j</sub> / r<sub>ij</sub>'],
   ['s-de','Conservação da energia','ΔE = (E − E<sub>0</sub>) / E<sub>0</sub>'],['s-mom','Momento total','|p| = |Σ m<sub>i</sub>v<sub>i</sub>|']],
+ 'fx-work':[['w-int','Integral de linha (trabalho por massa)','W/m = ∫<sub>C</sub> F/m · dr = ∫<sub>C</sub> −∇V · dr'],['w-dk','Teorema trabalho-energia','ΔK/m = ½|v|² − ½|v<sub>0</sub>|²'],['w-dv','Só as pontas (exato se os outros ficassem parados)','W/m ≈ −[V(P) − V(P<sub>0</sub>)]']],
  'fx-tide':[['t-fx','Multiplicadores de Lagrange','∇V(X) = λ ∇g(X), g(X) = |X − P|² − R² = 0']],
  'fx-lp':[['lp-mu','Razão de massas','μ = m<sub>2</sub> / (m<sub>1</sub> + m<sub>2</sub>)'],['lp-w','Velocidade angular do par','ω = √(M / d³)'],['lp-n','Máximos, mínimos e selas','∇Φ = 0, Φ = V − ½ω²(X² + Y²)']]};
 for(const [k,rows] of Object.entries(FXS))$('#'+k).innerHTML=rows.map(FX).join('');
+const simpson=(f,a,b,n)=>{n+=n%2;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3;};
 const setFx=(id,r,sub)=>{$('#'+id).textContent=r;const e=$('#'+id+'-s');if(e)e.innerHTML=sub||'';};
 const sq=(x,d=3)=>{const t=fmt(x,d);return (x<0||t.includes('e')?'('+t+')':t)+'²';};
 const sumS=(a,d=3)=>a.map((x,i)=>i?(x<0?' − ':' + ')+fmt(Math.abs(x),d):fmt(x,d)).join('');
@@ -947,7 +949,12 @@ const pv=new THREE.Vector3();
 function place2D(el,P,dx,dy){pv.set(P[0],P[1],P[2]).project(camera);if(pv.z>1||pv.z<-1){el.style.display='none';return;}el.style.display='block';el.style.transform=`translate(${((pv.x+1)/2*W+dx).toFixed(1)}px,${((1-pv.y)/2*H-10+dy).toFixed(1)}px)`;}
 
 /* ---------- UI readouts ---------- */
-function updateUI(){const en=energy();setFx('s-t',fmt(simT/YEAR,3)+' anos','= '+fmt(simT,2)+' / '+fmt(YEAR,3));setFx('s-n',B.length,B.filter(b=>b.m>0).length+' com massa');
+function updWork(){const b=sel;if(!b||b.w===undefined){['w-int','w-dk','w-dv'].forEach(k=>setFx(k,'—',''));return;}
+ const K=0.5*dot(b.v,b.v)-b.K0,V1=ext(b.p,b).V,V0=ext(b.P0,b).V,dV=-(V1-V0);
+ setFx('w-int',fmt(b.w,5),'= Σ ½(a<sub>k</sub> + a<sub>k+1</sub>) · Δr<sub>k</sub> em '+b.wn+' passos ('+fmt((simT-b.wt)/YEAR,2)+' anos)');
+ setFx('w-dk',fmt(K,5),'= ½·'+sq(len(b.v),4)+' − '+fmt(b.K0,4)+' · diferença '+fmt(Math.abs(K-b.w),2));
+ setFx('w-dv',fmt(dV,5),'= −('+fmt(V1,4)+' − ('+fmt(V0,4)+')) · diferença: os outros astros se movem');}
+function updateUI(){const en=energy();updWork();setFx('s-t',fmt(simT/YEAR,3)+' anos','= '+fmt(simT,2)+' / '+fmt(YEAR,3));setFx('s-n',B.length,B.filter(b=>b.m>0).length+' com massa');
  setFx('s-e',fmt(en.E,5),'= '+sumS([en.K,en.U],5));setFx('s-de',fmt(Math.abs((en.E-E0)/(E0||1))*100,4)+' %','= ('+fmt(en.E,6)+' − ('+fmt(E0,6)+')) / ('+fmt(E0,6)+')');setFx('s-mom',fmt(en.P,4),'≈ 0: nenhuma força externa');
  $('#live').style.background=paused||!TIME[+$('#speed').value]?'#71717A':'#4ADE80';$('#hud').textContent=(paused||!TIME[+$('#speed').value]?'Parado · ':'')+'Ano '+(simT/YEAR).toFixed(2)+' · '+B.length+' astros';updCard();
  if(pair){const Mp=pair.a.m+pair.b.m;setFx('lp-mu',fmt(pair.mu,4),'= '+fmt(pair.b.m,4)+' / ('+fmt(pair.a.m,4)+' + '+fmt(pair.b.m,4)+')');setFx('lp-w',fmt(Math.sqrt(Mp/pair.d**3),4),'= √('+fmt(Mp,4)+' / '+fmt(pair.d,3)+'³)');
@@ -1069,7 +1076,7 @@ const hF=p=>Math.min(1,Math.log(1+Math.abs(p)/D.p0)/Math.log(1+D.pref/D.p0));
 const dScale=fit=>{const st=D.M>3000||D.R>20,sc=st?'estrelas':'planetas';if(sc!==D.sc)fit=true;Object.assign(D,st?{p0:50,pref:6e5,sc}:{p0:0.05,pref:50,sc});
  /* lado do lençol: 3,2 raios (mín. 6 R⊕) ao escolher um astro; ao mexer no raio só cresce se o astro não couber */
  if(fit||!D.L)D.L=Math.max(6,3.2*D.R);else if(D.R>D.L/2.2)D.L=3.2*D.R;};
-$('#fx-def').innerHTML=[['d-vol','Integral: volume da esfera','V = ∫₀<sup>R</sup> 4πr² dr = 4/3 π R³'],['d-rho','Densidade','ρ = M / V'],
+$('#fx-def').innerHTML=[['d-vol','Integral: volume da esfera','V = ∫₀<sup>R</sup> 4πr² dr = 4/3 π R³'],['d-rho','Densidade','ρ = M / V'],['d-mass','Integral tripla: massa (coord. esféricas)','M = ∫₀<sup>2π</sup>∫₀<sup>π</sup>∫₀<sup>R</sup> ρ r² sen φ dr dφ dθ'],['d-work','Integral imprópria: trabalho para escapar','W/m = ∫<sub>R</sub><sup>∞</sup> GM/r² dr = lim<sub>b→∞</sub> [−GM/r]<sub>R</sub><sup>b</sup> = GM/R'],['d-bind','Integral: energia de ligação','U = −∫₀<sup>R</sup> G m(r) · 4πr²ρ / r dr = −3GM²/(5R)'],
  ['d-phi','Função potencial (2 regras)','Φ(r) = −GM(3R² − r²)/(2R³) se r &lt; R; −GM/r se r ≥ R'],['d-g','Gradiente na superfície (gravidade)','g = |∇Φ(R)| = GM / R²'],
  ['d-esc','Velocidade de escape','v<sub>esc</sub> = √(2GM / R)'],['d-phiR','Potencial na superfície','Φ(R) = −GM / R'],['d-phi0','Fundo do poço (limite r → 0)','lim<sub>r→0</sub> Φ(r) = −3GM / (2R)'],
  ['d-cont','Continuidade em r = R','lim<sub>r→R⁻</sub> Φ = lim<sub>r→R⁺</sub> Φ'],['d-der','Derivável em r = R','Φ′(R⁻) = GMR/R³ e Φ′(R⁺) = GM/R²'],
@@ -1098,6 +1105,11 @@ function dUpdate(newView){const oldL=D.L;dScale(newView);if(oldL!==D.L)newView=t
  $('#d-hud').textContent=D.name+' · escala de '+D.sc+': lençol de lado '+nf(2*D.L,0)+' R⊕';
  setFx('d-vol',nf(D.R**3,D.R<1?4:2)+' V⊕','= 4/3 · π · ('+nf(D.R*6371,0)+' km)³ = '+sci(Vm3/1e9)+' km³');
  setFx('d-rho',nf(rho,2)+' g/cm³','= '+sci(Mkg)+' kg / '+sci(Vm3)+' m³');
+ {const rS=rho*1000,mI=simpson(r=>rS*r*r,0,Rm,40)*simpson(f=>Math.sin(f),0,Math.PI,40)*2*Math.PI;
+  setFx('d-mass',nf(mI/5.972e24,D.M<1?4:2)+' M⊕','Simpson (n = 40): ρ · [R³/3] · [2] · [2π] = '+sci(mI)+' kg');
+  const wI=simpson(u=>6.674e-11*Mkg,0,1/Rm,40);setFx('d-work',nf(wI/1e6,2)+' MJ/kg','u = 1/r: ∫₀<sup>1/R</sup> GM du = '+sci(wI)+' J/kg · v<sub>esc</sub> = √(2W/m) = '+nf(Math.sqrt(2*wI)/1000,2)+' km/s');
+  const uI=-simpson(r=>6.674e-11*(4/3*Math.PI*r**3*rS)*4*Math.PI*r*rS,0,Rm,60),uF=-3*6.674e-11*Mkg*Mkg/(5*Rm);
+  setFx('d-bind',sci(uI)+' J','Simpson: '+sci(uI)+' · fórmula: '+sci(uF)+' J');}
  setFx('d-phi','2 partes','dentro: parábola em r · fora: hipérbole 1/r');
  setFx('d-g',nf(g,2)+' m/s²','= 6,674·10⁻¹¹ · '+sci(Mkg)+' / ('+sci(Rm)+')²');
  setFx('d-esc',nf(ve,2)+' km/s','= √(2 · 6,674·10⁻¹¹ · '+sci(Mkg)+' / '+sci(Rm)+')');
@@ -1132,7 +1144,7 @@ $('#contas').addEventListener('click',e=>{const on=e.currentTarget.getAttribute(
 {const st=$('#estudio'),ap=(k,on)=>{st.classList.toggle('hide-'+k,!on);$('#tg-'+k).setAttribute('aria-pressed',on);try{localStorage.setItem('pg-side-'+k,on?'1':'0');}catch(e){}};
  ['l','r'].forEach(k=>{let on=true;try{on=localStorage.getItem('pg-side-'+k)!=='0';}catch(e){}ap(k,on);$('#tg-'+k).addEventListener('click',()=>ap(k,st.classList.contains('hide-'+k)));});
  addEventListener('keydown',e=>{if(e.target!==document.body&&e.target.tagName!=='CANVAS')return;if(e.key==='[')$('#tg-l').click();else if(e.key===']')$('#tg-r').click();});}
-{const ls=[...document.querySelectorAll('.navlinks a')],ts=ls.map(a=>document.querySelector(a.getAttribute('href')));let raf=0;const cur=()=>{raf=0;const y=innerHeight*.45;let k=0;ts.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=y)k=i;});if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=ls.length-1;ls.forEach((a,i)=>i===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));};addEventListener('scroll',cur,{passive:true});cur();}
+{const ls=[...document.querySelectorAll('.navlinks a')],ts=ls.map(a=>document.querySelector(a.getAttribute('href')));let raf=0;const cur=()=>{raf=0;const y=innerHeight*.45;let k=-1;ts.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=y)k=i;});if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=ls.length-1;ls.forEach((a,i)=>i===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));};addEventListener('scroll',cur,{passive:true});cur();}
 function setTab(def){$('#simsel').hidden=def;$('#pane-sim').hidden=def;$('#pane-def').hidden=!def;$('#tab-sim').setAttribute('aria-selected',!def);$('#tab-def').setAttribute('aria-selected',def);if(def){dResize();}else resize();}
 $('#tab-sim').addEventListener('click',()=>setTab(false));$('#tab-def').addEventListener('click',()=>setTab(true));
 dPreset(4);dFrame();

@@ -45,7 +45,7 @@ V(x, y, z) = − Σ mⱼ / √((x − xⱼ)² + (y − yⱼ)² + (z − zⱼ)² 
 | Gradiente e derivada direcional | Setas coral −∇V em cada corpo; D_û V ao longo da velocidade; botão Campo 3D |
 | Máximos e mínimos | Pontos de Lagrange L1–L5 por Newton + teste da 2ª derivada (selas e máximos) |
 | Multiplicadores de Lagrange | Marés: extremos de V na superfície do planeta, ∇V = λ∇g, Newton 4×4 |
-| Extra: integrais | Integração de Verlet; energia E = K + U conservada |
+| Integrais | Integral de linha W = ∫ F · dr somada ao vivo e comparada com ΔK; integral tripla da massa em coordenadas esféricas; integral imprópria do trabalho de escape (dá v_esc); energia de ligação U = −3GM²/(5R); Verlet conserva E = K + U |
 | Limites, derivadas e integral (aba Deformação) | Φ(r) por partes: lim r→R⁻ = lim r→R⁺ (contínua), Φ′(R⁻) = Φ′(R⁺) = g (derivável), lim r→0 Φ = −3GM/2R, volume V = ∫₀ᴿ 4πr² dr |
 | Extra: órbitas | Elipse osculadora r(θ) = p/(1 + e·cos θ), a = −μ/(2ε), período T = 2π√(a³/μ) (cartão do astro) |
 
@@ -60,9 +60,10 @@ V(x, y, z) = − Σ mⱼ / √((x − xⱼ)² + (y − yⱼ)² + (z − zⱼ)² 
 5. **Regra da cadeia**: no cartão, a soma das duas parcelas bate com a derivada numérica.
 6. **Marés (Lagrange)**: no cartão, os dois pontos de maré ficam na linha que liga a Terra ao Sol, com ∇V paralelo a ∇g.
 7. **Adicionar objetos**: escolher *Buraco negro* no catálogo e clicar na cena. Depois escolher *Planeta rochoso*, colocar *Inclinação* em 40° e soltar: a órbita sai do plano. Arrastar ao soltar define a velocidade à mão.
-8. **Colisões**: o registro do cartão *Sistema* mostra fusões, e a variação de energia continua pequena.
-9. **Cenário Troianos**: os asteroides ficam presos perto de L4 e L5 (máximos), enquanto as sondas em L1 (sela) escapam.
-10. **Cenário Três corpos em oito**: uma solução periódica famosa do problema de três corpos.
+8. **Integral de linha**: no painel da direita, a seção *Integral de linha* soma F · Δr ao longo do caminho da Terra; o total bate com ΔK (teorema trabalho-energia). Na aba Deformação, mostrar a massa pela integral tripla e a integral imprópria do escape dando 11,19 km/s.
+9. **Colisões**: o registro do cartão *Sistema* mostra fusões, e a variação de energia continua pequena.
+10. **Cenário Troianos**: os asteroides ficam presos perto de L4 e L5 (máximos), enquanto as sondas em L1 (sela) escapam.
+11. **Cenário Três corpos em oito**: uma solução periódica famosa do problema de três corpos.
 
 ## 4. Conclusão e desdobramentos (≈ 2 min)
 
@@ -84,6 +85,7 @@ V(x, y, z) = − Σ mⱼ / √((x − xⱼ)² + (y − yⱼ)² + (z − zⱼ)² 
 - *Por que V não tem máximo nem mínimo no espaço vazio?* Porque V_xx + V_yy + V_zz = 0 (Laplace): as três derivadas segundas não podem ter todas o mesmo sinal. Por isso, para achar pontos de equilíbrio, usamos o referencial girante.
 - *Por que a regra da cadeia tem duas parcelas?* Porque o potencial sentido por um corpo depende da posição dele e da de todos os outros, e todos mudam com o tempo.
 - *Por que o lençol da aba Deformação usa escala logarítmica?* Porque o poço da Anã branca é milhões de vezes mais fundo que o da Lua; o ln comprime a régua. Os valores nas fórmulas são os reais, sem escala.
+- *Como uma integral até o infinito dá um número finito?* Porque ∫ de R a b de GM/r² dr = GM/R − GM/b, e o limite quando b → ∞ é GM/R: a integral imprópria converge.
 - *Por que usar ε?* Para trocar o limite infinito por um valor finito e o computador não dividir por zero.
 - *Pontos de Lagrange e multiplicadores de Lagrange são a mesma coisa?* Não, só têm o mesmo nome por causa do matemático. Os pontos são pontos críticos de Φ; os multiplicadores resolvem otimização com restrição (as marés).
 - *O 3D usa alguma biblioteca?* Só o Three.js para desenhar em WebGL. As texturas dos planetas são geradas por ruído procedural (sem fotos), a superfície do Sol, os anéis e o disco do buraco negro são shaders GLSL, e as linhas do lençol usam derivadas de tela (`fwidth`), que também são Cálculo. Toda a física e o Cálculo II são nossos, em JavaScript.
