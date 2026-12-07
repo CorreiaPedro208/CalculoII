@@ -22,7 +22,7 @@ Depois abra http://localhost:8080 no Chrome. Também dá para abrir o `index.htm
 
 ## Abas do estúdio
 
-- **Sistema em 3D**: simulação de N corpos, com dois visuais: *realista* (poço fundo) e *arcade* (poço suave, grade neon). Clique num astro para vê-lo de perto; o cartão de dados pode ser recolhido (tecla I) ou fechado. O zoom é limitado ao tamanho do sistema.
+- **Sistema em 3D**: simulação de N corpos, com dois visuais: *poço suave* (padrão, grade clara sobre fundo escuro) e *poço profundo* (o lençol colorido com o poço fundo). A interface usa painéis de vidro sobre a cena em tela cheia: catálogo à esquerda, Cálculo II ao vivo à direita (com a chave Contas) e a barra de controles embaixo. Clique num astro para vê-lo de perto; o cartão de dados pode ser recolhido (tecla I) ou fechado. O zoom é limitado ao tamanho do sistema.
 - **Deformação do plano por astro**: um astro por vez sobre o lençol do potencial. Você escolhe massa e raio (volume), e vê ao lado densidade, gravidade, escape, potencial, continuidade e derivabilidade em r = R, sempre como fórmula ⟶ resultado.
 
 ## Tópicos de Cálculo II no site
