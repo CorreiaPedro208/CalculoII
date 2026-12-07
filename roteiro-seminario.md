@@ -11,8 +11,10 @@ Controle **Tempo**: de 200 dias/s para trás até 200 dias/s para frente (1 ano 
 2. No cartão, arrastar **Velocidade orbital** de 1,00 para 1,30: a elipse desenhada se estica na hora (e sobe); acima de 1,41 a órbita some porque o astro escapa.
 3. Clicar em **Saturno** (anéis) e no **Sol** (superfície animada); colocar o **Tempo** ao contrário e ver os planetas voltarem.
 4. **Visão geral** e mostrar o lençol: cada astro afunda no próprio poço; as linhas douradas são curvas de nível.
-5. Arrastar **Júpiter** para perto da Terra e soltar: as órbitas se bagunçam ao vivo.
-6. Catálogo → **Buraco negro**, clicar perto dos planetas: o disco de acreção gira e engole o que chega perto.
+5. Painéis à direita e cartões: cada resultado aparece como **fórmula ⟶ resultado**, com a conta substituída embaixo. Leia um em voz alta (ex.: |∇V| = √(V_x² + V_y² + V_z²) ⟶ valor).
+6. Aba **Deformação do plano por astro**: escolha Terra, depois Júpiter, depois Sol e **Anã branca** (quase a mesma massa do Sol, volume muito menor: o poço vira uma agulha). Mexa em Massa e Raio. Mostre no gráfico Φ(r) a parábola dentro e a hipérbole fora, e as linhas *Continuidade* e *Derivável em r = R* (limites e derivadas laterais).
+7. Arrastar **Júpiter** para perto da Terra e soltar: as órbitas se bagunçam ao vivo.
+8. Catálogo → **Buraco negro**, clicar perto dos planetas: o disco de acreção gira e engole o que chega perto.
 
 ---
 
@@ -44,6 +46,7 @@ V(x, y, z) = − Σ mⱼ / √((x − xⱼ)² + (y − yⱼ)² + (z − zⱼ)² 
 | Máximos e mínimos | Pontos de Lagrange L1–L5 por Newton + teste da 2ª derivada (selas e máximos) |
 | Multiplicadores de Lagrange | Marés: extremos de V na superfície do planeta, ∇V = λ∇g, Newton 4×4 |
 | Extra: integrais | Integração de Verlet; energia E = K + U conservada |
+| Limites, derivadas e integral (aba Deformação) | Φ(r) por partes: lim r→R⁻ = lim r→R⁺ (contínua), Φ′(R⁻) = Φ′(R⁺) = g (derivável), lim r→0 Φ = −3GM/2R, volume V = ∫₀ᴿ 4πr² dr |
 | Extra: órbitas | Elipse osculadora r(θ) = p/(1 + e·cos θ), a = −μ/(2ε), período T = 2π√(a³/μ) (cartão do astro) |
 
 ## 3. Demonstração prática (≈ 6 min)
@@ -80,6 +83,7 @@ V(x, y, z) = − Σ mⱼ / √((x − xⱼ)² + (y − yⱼ)² + (z − zⱼ)² 
 ### Perguntas que o professor pode fazer
 - *Por que V não tem máximo nem mínimo no espaço vazio?* Porque V_xx + V_yy + V_zz = 0 (Laplace): as três derivadas segundas não podem ter todas o mesmo sinal. Por isso, para achar pontos de equilíbrio, usamos o referencial girante.
 - *Por que a regra da cadeia tem duas parcelas?* Porque o potencial sentido por um corpo depende da posição dele e da de todos os outros, e todos mudam com o tempo.
+- *Por que o lençol da aba Deformação usa escala logarítmica?* Porque o poço da Anã branca é milhões de vezes mais fundo que o da Lua; o ln comprime a régua. Os valores nas fórmulas são os reais, sem escala.
 - *Por que usar ε?* Para trocar o limite infinito por um valor finito e o computador não dividir por zero.
 - *Pontos de Lagrange e multiplicadores de Lagrange são a mesma coisa?* Não, só têm o mesmo nome por causa do matemático. Os pontos são pontos críticos de Φ; os multiplicadores resolvem otimização com restrição (as marés).
 - *O 3D usa alguma biblioteca?* Só o Three.js para desenhar em WebGL. As texturas dos planetas são geradas por ruído procedural (sem fotos), a superfície do Sol, os anéis e o disco do buraco negro são shaders GLSL, e as linhas do lençol usam derivadas de tela (`fwidth`), que também são Cálculo. Toda a física e o Cálculo II são nossos, em JavaScript.
