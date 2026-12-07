@@ -6,284 +6,388 @@
 <title>Poços Gravitacionais</title>
 <meta name="claude:search" content="Simulador 3D em WebGL do Sistema Solar e de outros astros para um projeto de Cálculo de Várias Variáveis. O usuário escolhe estrelas, planetas, luas, buracos negros, pulsares, cometas e sondas, arrasta-os pelo espaço, aproxima a câmera até a superfície e vê todos interagirem pela gravidade sobre um lençol que se deforma em poços. Painéis calculam gradiente, Hessiana, regra da cadeia, pontos de Lagrange e marés ao vivo. Visual de planetário noturno, em português, no estilo de um explorador do sistema solar ou simulador de N corpos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday learning with a seminar to give: hands-on, exact, a little cosmic
-   IDEA a planetarium control room: pick bodies from a catalogue, drop them into a live 3D sky, fly up to them, read the calculus off the instruments
-   PICTURE WebGL scene: textured planets and stars orbiting above a glowing gravity sheet that sinks under every body
-   COLOUR deep space #03050c, ink #e8ecf6, gold #f2c14e contours, cyan #5ad1e6 motion, coral #ff6b4a gradient
-   TYPE Sora titles, IBM Plex Sans text, IBM Plex Mono numbers and code
-   LAYOUT catalogue | scene with overlay toolbar | instruments; stacked under 1180px; cards and theory below */
-:root{color-scheme:dark;--bg:#070b18;--panel:#0d1430;--panel2:#111a3b;--line:#243263;--ink:#e8ecf6;--mute:#9fabc9;--gold:#f2c14e;--cyan:#5ad1e6;--coral:#ff6b4a;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+   IDEA a quiet observatory console: the 3D sky fills the screen, glass instruments float over it
+   PICTURE WebGL scene: textured planets and stars orbiting above a soft grey gravity sheet that sinks under every body
+   COLOUR near-black #050507, zinc greys, white for the active state, soft blue #9CC3E6 for −∇V
+   TYPE Geist for text, Geist Mono for numbers and formulas
+   LAYOUT full-screen scene; glass header on top, catalogue left, live calculus right, control dock at the bottom; theory below */
+:root{color-scheme:dark;--bg:#050507;--panel:rgba(18,18,22,.72);--panel2:rgba(255,255,255,.04);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#E4E4E7;--hi:#FAFAFA;--mute:#A1A1AA;--mute2:#8E8E96;--gold:#E9C46A;--cyan:#9CC3E6;--coral:#F2A7A0;--green:#4ADE80;--mono:"Geist Mono",ui-monospace,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
-h1{font-size:clamp(28px,3.8vw,42px)}
-h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:14px}
-h3{font-size:18px;margin-bottom:6px}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Geist,system-ui,sans-serif;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0;color:var(--hi)}
+h2{font-size:clamp(24px,3vw,34px);font-weight:600;margin-bottom:14px}
+h3{font-size:15px;font-weight:600;margin-bottom:6px}
 p{margin:0 0 12px;max-width:72ch}
-.band{padding:clamp(20px,3vw,48px) max(2.4vw,14px)}
-.wrap{max-width:1560px;margin:0 auto}
-nav{position:sticky;top:0;z-index:20;background:rgba(7,11,24,.93);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;padding:9px max(2.4vw,14px)}
-nav b{font-family:Sora;font-size:15px;margin-right:auto}
-nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:6px 0}
-nav a:hover{color:var(--ink)}
-.lede{color:var(--mute);font-size:16px;margin:6px 0 14px}
-button,select{font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
-button:hover{background:#1a2550}
-button[aria-pressed=true]{background:var(--gold);color:#1a1300;font-weight:600;border-color:var(--gold)}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.chip{min-height:34px;padding:0 11px;font-size:13.5px;border-radius:99px}
-label.rng{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);white-space:nowrap}
-input[type=range]{accent-color:var(--gold);width:104px;height:26px}
-.studio{display:grid;grid-template-columns:236px minmax(0,1fr) 340px;gap:12px;align-items:start}
-.cat{display:flex;flex-direction:column;gap:8px}
-.cat h3,.side h3{font-size:15px;color:var(--gold);margin:0 0 2px}
-.grp{font-size:12.5px;color:var(--mute);margin:4px 0 0}
-.objs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.obj{display:flex;align-items:center;gap:7px;text-align:left;padding:5px 7px;min-height:42px;font-size:13px;line-height:1.15;border-radius:9px}
-.obj i{flex:none;width:16px;height:16px;border-radius:50%}
-.catset{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
-.fig{position:relative}
-#scenebox{height:clamp(460px,76vh,820px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#03050c}
-#scenebox:fullscreen{height:100vh;border-radius:0}
-#scenebox canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
-#scenebox.arm canvas{cursor:crosshair}
-.over{position:absolute;display:flex;gap:6px;flex-wrap:wrap;align-items:center;z-index:3}
-.over.tl{left:10px;top:10px;max-width:58%}
-.over.tr{right:10px;top:10px;justify-content:flex-end;max-width:40%}
-.over button,.over select{background:rgba(10,15,34,.82);backdrop-filter:blur(4px);min-height:36px;font-size:13.5px}
-.over button[aria-pressed=true]{background:var(--gold)}
-.hud{font-size:13px;color:var(--mute);background:rgba(4,6,13,.78);padding:6px 10px;border-radius:8px}
-#qbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;display:flex;gap:3px;max-width:calc(100% - 20px);overflow-x:auto;padding:4px;background:rgba(4,6,13,.72);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(4px)}
-#qbar button{min-height:34px;font-size:13px;padding:0 10px;display:flex;align-items:center;gap:6px;white-space:nowrap;background:transparent;border-color:transparent;flex:none}
-#qbar button:hover{background:#1a2550}
-#qbar button[aria-pressed=true]{background:var(--gold);color:#1a1300}
-#qbar i{width:11px;height:11px;border-radius:50%;flex:none}
-#card{position:absolute;right:10px;top:56px;bottom:62px;width:min(318px,calc(100% - 20px));z-index:4;background:rgba(7,11,26,.88);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto;display:none}
-#card.min{bottom:auto}
-#card.min>:not(.cardbar):not(h2){display:none}
-.cardbar{display:flex;gap:6px;align-items:center}
-.cardbar .sp{flex:1}
-#c-open{position:absolute;right:10px;top:56px;z-index:4;display:none;background:rgba(10,15,34,.85)}
-.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
-.tabs button{min-height:40px;font-size:15px;padding:0 16px;border-radius:10px}
-.tabs button[aria-selected=true]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
-#defbox{height:clamp(440px,64vh,660px);border:1px solid #2c4377;border-radius:14px;overflow:hidden;background:#13213f}
-.numin{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mute)}
-.numin input{width:110px;min-height:32px;background:#070c1c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;font:14px var(--mono)}
-.numin input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+a{color:var(--mute);text-decoration:none;transition:color .2s}a:hover{color:var(--hi)}
+.band{padding:clamp(28px,4vw,64px) max(2.4vw,16px)}
+.wrap{max-width:1440px;margin:0 auto}
+.glass{background:linear-gradient(180deg,rgba(26,26,31,.66),rgba(12,12,15,.5));backdrop-filter:blur(20px) saturate(120%);-webkit-backdrop-filter:blur(20px) saturate(120%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.5)}
+.scroll{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
+.cap{font:500 11px Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2)}
+.num{font-family:var(--mono);color:var(--hi)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* controls */
+button,select{font:500 13px Geist,system-ui,sans-serif;color:#D4D4D8;background:transparent;border:1px solid rgba(255,255,255,.1);border-radius:8px;min-height:34px;padding:0 12px;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+button:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:var(--hi)}
+button[aria-pressed=true]{background:#F4F4F5;border-color:#F4F4F5;color:#0A0A0B}
+button:disabled{opacity:.4;cursor:default}
+select{color:var(--ink);background:rgba(255,255,255,.04);padding:0 10px}select option{background:#141417}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.chip{min-height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+.tog{display:inline-flex;align-items:center;gap:7px;min-height:0;padding:6px 10px;font:500 12px Geist,sans-serif;color:var(--mute2);border:1px solid var(--line);border-radius:6px}
+.tog:hover{color:var(--ink);border-color:rgba(255,255,255,.18);background:transparent}
+.tog i{width:6px;height:6px;border-radius:2px;border:1px solid #6B6B73}
+.tog[aria-pressed=true]{color:var(--hi);border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.05)}
+.tog[aria-pressed=true] i{background:var(--hi);border-color:var(--hi)}
+.seg-g{display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)}
+.seg-g button{border-color:transparent;color:var(--mute);border-radius:7px;padding:0 12px;min-height:30px}
+.seg-g button[aria-selected=true],.seg-g button[aria-pressed=true]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.12);color:var(--hi)}
+.sw{width:34px;height:20px;min-height:0;padding:2px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.06)}
+.sw span{display:block;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.sw[aria-pressed=true]{background:#F4F4F5}.sw[aria-pressed=true] span{transform:translateX(14px);background:#0A0A0B}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(255,255,255,.18);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+input[type=range]::-moz-range-track{height:2px;background:rgba(255,255,255,.18)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:var(--hi)}
+input[type=range]:disabled{opacity:.4}
+label.rng{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--mute)}
+label.rng .lh{display:flex;justify-content:space-between;gap:8px}
+.numin{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}
+.numin input{flex:1;min-height:32px;background:rgba(255,255,255,.04);color:var(--hi);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:0 10px;font:13px var(--mono)}
 .numin input.bad{border-color:var(--coral);outline-color:var(--coral)}
-.range-h{font-size:12.5px;color:var(--mute);margin:0}
+.range-h{font-size:12px;color:var(--mute2);margin:0;line-height:1.45}
 .range-h.bad{color:var(--coral)}
-#defbox canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
-#d-prof{width:100%;height:220px;display:block;border-radius:10px;background:#05080f;border:1px solid var(--line);margin:4px 0}
-#card h2{font-size:30px;margin:6px 0 0}
-#card .sub{color:var(--gold);font-size:14px;margin:2px 0 10px}
-#card p{font-size:14.5px}
-#card .kv{font-size:13.5px;margin-bottom:6px}
-.fx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,auto);column-gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
-.fx:last-child{border-bottom:0}
-.fx .xt{grid-column:1/-1;grid-row:1;font-size:11.5px;color:var(--mute);margin-bottom:1px}
-.fx .xf{grid-column:1;grid-row:2;font-family:var(--mono);font-size:13px;color:#e8eefb;line-height:1.35}
-.fx .xs{grid-column:1;grid-row:3;font-family:var(--mono);font-size:12px;color:#8fa3cf;line-height:1.35;overflow-wrap:anywhere}
-.fx .xs:empty{display:none}
-.fx .xa{grid-column:2;grid-row:2/4;color:var(--gold);font-size:19px;line-height:1}
-.fx .xr{grid-column:3;grid-row:2/4;font-family:var(--mono);font-size:13.5px;color:var(--gold);background:rgba(242,193,78,.1);border:1px solid rgba(242,193,78,.38);border-radius:8px;padding:3px 8px;text-align:right;max-width:158px;overflow-wrap:anywhere}
-.fxlbl{font-family:var(--mono);font-size:13px;margin:4px 0 0;color:#e8eefb}
-.fxlbl b{color:var(--gold);font-weight:400}
-.cardh{font-size:13px;color:var(--cyan);margin:10px 0 4px;font-weight:600}
-.hint{position:absolute;left:10px;bottom:62px;z-index:3;font-size:13px;color:var(--ink);background:rgba(4,6,13,.82);padding:5px 10px;border-radius:8px;pointer-events:none;max-width:calc(100% - 20px);transition:opacity .4s}
+.note{font-size:12px;line-height:1.5;color:var(--mute2);margin:6px 0 0}
+
+/* studio: full screen scene with floating glass panels */
+.app{position:relative;width:100%;height:100vh;min-height:720px;overflow:hidden;background:var(--bg)}
+.app:fullscreen{min-height:0}
+.app>header{position:absolute;top:16px;left:16px;right:16px;min-height:56px;border-radius:14px;display:flex;align-items:center;gap:16px;padding:8px 10px 8px 16px;z-index:5;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--hi);white-space:nowrap}
+.vsep{width:1px;height:22px;background:rgba(255,255,255,.1)}
+.navlinks{display:flex;gap:24px;margin-left:auto;font-size:13px;font-weight:500}
+.navlinks a[aria-current]{color:var(--hi)}
+.hsel{display:flex;gap:6px;margin-left:12px}
+.pane{position:absolute;inset:0}
+.fig{position:relative}
+#scenebox,#defbox{position:absolute;inset:0;overflow:hidden;background:#050507}
+#defbox{background:#13213f}
+#scenebox canvas,#defbox canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+#scenebox.arm canvas{cursor:crosshair}
+.vign{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(3,3,5,.72) 100%)}
+.lay{position:absolute;z-index:3}
+.side-l{top:84px;left:16px;bottom:16px;width:264px;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.side-r{top:84px;right:16px;bottom:16px;width:344px;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.side-l>*,.side-r>*{flex:none}
+.mid{top:84px;left:296px;right:376px;bottom:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.mid>*,.midbot>*{pointer-events:auto}
+.midbot{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.pill{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:8px;font-size:12.5px;color:var(--mute)}
+#live{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.side-l h2,.side-r h2{margin:0;font-size:15px;font-weight:600}
+.side-l>p{margin:-10px 0 0;font-size:12.5px;line-height:1.45;color:var(--mute)}
+.catset{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.catset .note{padding-top:12px;border-top:1px solid rgba(255,255,255,.06);margin:0}
+#objs .grp{display:none}
+.objs{display:flex;flex-direction:column;border-top:1px solid rgba(255,255,255,.06)}
+.obj{display:flex;align-items:center;gap:10px;width:100%;min-height:0;padding:10px 8px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.06);border-radius:0;color:#C8C8CE;font:400 13px Geist,sans-serif;text-align:left}
+.obj:hover{background:rgba(255,255,255,.04);color:var(--hi);border-color:rgba(255,255,255,.06)}
+.obj[aria-pressed=true]{background:rgba(255,255,255,.07);color:var(--hi);border-color:rgba(255,255,255,.06)}
+.obj[aria-pressed=true]::after{content:"";margin-left:auto;width:12px;height:7px;border-left:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:rotate(-45deg) translate(1px,-2px)}
+.obj i{flex:none;width:14px;height:14px;border-radius:50%}
+.obj span{flex:1}
+#objs .objs{display:none}#objs .objs.on{display:flex}
+
+/* dock */
+.dock{width:100%;border-radius:14px;display:flex;flex-direction:column}
+.dock-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px}
+.dock-btns{display:flex;gap:6px}
+.ib{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:10px}
+#play{background:#F4F4F5;border-color:#F4F4F5;color:#0A0A0B}#play:hover{background:#fff}
+.dsep{width:1px;align-self:stretch;background:var(--line)}
+.dock label.rng{color:var(--mute2);font-size:12px;gap:4px}
+.dock-layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px 12px;border-top:1px solid rgba(255,255,255,.07)}
+#qbar{display:flex;gap:2px;max-width:100%;overflow-x:auto;padding:4px;border-radius:12px;scrollbar-width:none}
+#qbar button{min-height:30px;font-size:12.5px;padding:0 10px;display:flex;align-items:center;gap:6px;white-space:nowrap;background:transparent;border-color:transparent;color:var(--mute);flex:none;border-radius:7px}
+#qbar button:hover{background:rgba(255,255,255,.06);color:var(--hi)}
+#qbar button[aria-pressed=true]{background:#F4F4F5;color:#0A0A0B}
+#qbar i{width:10px;height:10px;border-radius:50%;flex:none}
+.hint{font-size:12.5px;color:var(--ink);background:rgba(10,10,13,.7);border:1px solid var(--line);padding:5px 10px;border-radius:8px;pointer-events:none!important;max-width:100%;transition:opacity .4s;text-align:center}
+.hint:empty{display:none}
+
+/* focus card */
+#card{position:absolute;right:0;top:46px;max-height:calc(100% - 270px);width:min(318px,100%);z-index:4;border-radius:14px;padding:12px 16px 14px;overflow:auto;display:none}
+#card.min{max-height:none}
+#card.min>:not(.cardbar):not(h2){display:none}
+.cardbar{display:flex;gap:6px;align-items:center}.cardbar .sp{flex:1}
+#c-open{position:absolute;right:0;top:46px;z-index:4;display:none}
+#card h2{font-size:24px;margin:8px 0 0}
+#card .sub{color:var(--mute);font-size:13px;margin:2px 0 10px}
+#card p{font-size:13.5px;color:#C8C8CE}
+#card .kv{font-size:13px;margin-bottom:6px}
+.cardh{font:500 11px Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2);margin:14px 0 4px}
+#card label.rng{margin-top:8px}
+
+/* labels in the scene */
 #labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.lbl{position:absolute;left:0;top:0;font-size:12.5px;white-space:nowrap;padding:1px 7px;border-radius:99px;background:rgba(4,6,13,.66);color:#dbe2f4;transform-origin:0 50%}
-#scenebox.arcade{border-color:#6a2bb0;box-shadow:0 0 0 1px rgba(255,80,220,.18),0 0 32px rgba(140,60,255,.18)}
-#scenebox.arcade .lbl{background:rgba(34,10,70,.78);border:1px solid rgba(255,110,230,.55);color:#ffeafd;font-weight:600;letter-spacing:.02em;box-shadow:0 0 10px rgba(255,80,220,.25)}
-#scenebox.arcade .lbl.sel{background:#3ff0ff;color:#14002a;border-color:#3ff0ff}
-#scenebox.arcade .lbl.lp{background:none;border:0;box-shadow:none}
-#scenebox.arcade .over button,#scenebox.arcade .over select,#scenebox.arcade #qbar{background:rgba(30,8,62,.82);border-color:rgba(255,110,230,.45)}
-#scenebox.arcade #qbar button[aria-pressed=true],#scenebox.arcade .over button[aria-pressed=true]{background:#ff5fd8;color:#1a0024}
-#scenebox.arcade #card{background:rgba(22,6,48,.9);border-color:rgba(255,110,230,.45)}
-.lbl.sel{color:#04121a;background:var(--cyan);font-weight:600}
-.lbl.lp{background:none;font-weight:600;padding:0}
-#tip{position:absolute;z-index:4;pointer-events:none;font-size:13px;background:rgba(4,6,13,.92);border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:none;white-space:nowrap}
-#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;z-index:1}
-.ctl{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;margin-top:9px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.side{display:flex;flex-direction:column;gap:10px}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;align-items:baseline;margin:0}
+.lbl{position:absolute;left:0;top:0;font:500 12px Geist,sans-serif;white-space:nowrap;padding:2px 8px;border-radius:6px;background:rgba(14,14,17,.74);border:1px solid rgba(255,255,255,.12);color:var(--ink);transform-origin:0 50%}
+.lbl.sel{color:#0A0A0B;background:rgba(244,244,245,.95);border-color:#F4F4F5}
+.lbl.lp{background:none;border:0;font-weight:600;padding:0;font-size:10.5px}
+#tip{position:absolute;z-index:4;pointer-events:none;font-size:12.5px;background:rgba(14,14,17,.92);border:1px solid var(--line2);border-radius:8px;padding:6px 9px;display:none;white-space:nowrap}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;z-index:1}
+
+/* right panel: live calculus */
+.selhead{display:flex;align-items:center;gap:12px}
+#selorb{flex:none;width:38px;height:38px;border-radius:50%;background:#333;box-shadow:inset -5px -6px 12px rgba(0,0,0,.5)}
+.selhead>div{flex:1;display:flex;flex-direction:column;gap:2px}
+#sel{font-size:16px;font-weight:600;color:var(--hi);padding:2px 6px;margin-left:-6px;background:transparent;border-color:transparent;min-height:30px}
+#sel:hover{border-color:rgba(255,255,255,.1)}
+.grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grp button{border:none;border-radius:0;background:rgba(14,14,17,.7);display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 6px}
+.grp button:hover{background:rgba(40,40,46,.8)}
+.grp button[aria-pressed=true]{background:#F4F4F5;color:#0A0A0B}
+.grp #remove{color:var(--coral)}
+.calch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
+.calch>div{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.sec{border-top:1px solid var(--line);padding-top:14px}
+.sec h3{font-size:14px;margin-bottom:4px}
+.fxs{display:flex;flex-direction:column}
+.fx{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}.fx>*{order:3;flex:1 1 100%}.fx .xt{order:1;flex:1 1 auto}.fx .xr{order:2;flex:0 1 auto;margin-left:auto}
+.fxs>.fx:first-child{border-top:0}
+.fx .xt{font:500 11.5px Geist,sans-serif;letter-spacing:.04em;color:var(--mute2)}
+.fx .xr{font:500 13px var(--mono);color:var(--hi);text-align:right;overflow-wrap:anywhere}
+.fx .xa{display:none}
+.fx .xf{font:400 12.5px/1.5 var(--mono);color:#C8C8CE}
+.fx .xs{order:4;font:400 11.5px/1.5 var(--mono);color:var(--mute2);overflow-wrap:anywhere}
+.fx .xs:empty{display:none}
+.nodet .fx .xs{display:none}
+.fxlbl{font-family:var(--mono);font-size:12.5px;margin:4px 0 0;color:#C8C8CE}
+.fxlbl b{color:var(--hi);font-weight:400}
+.mat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;font-family:var(--mono);font-size:12.5px;color:var(--hi);text-align:right;padding:6px 8px;border-left:1.5px solid var(--line2);border-right:1.5px solid var(--line2);border-radius:6px;margin:6px 0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;align-items:baseline;margin:0}
 .kv dt{color:var(--mute)}
-.kv dd{margin:0;font-family:var(--mono);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.note{font-size:13px;color:var(--mute);margin:6px 0 0}
-.mat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;font-family:var(--mono);font-size:13px;text-align:right;padding:6px 8px;border-left:2px solid var(--line);border-right:2px solid var(--line);border-radius:6px;margin:4px 0}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);white-space:nowrap}
-th{font-family:"IBM Plex Sans";color:var(--mute);font-weight:500}
+.kv dd{margin:0;font-family:var(--mono);color:var(--hi);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:5px 5px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);white-space:nowrap}
+th{font-family:Geist,sans-serif;color:var(--mute2);font-weight:500}
 th:first-child,td:first-child{text-align:left}
-.scroll{overflow-x:auto}
-.selrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-.selrow select{flex:1 1 150px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:99px;font-family:"IBM Plex Sans"}
-.t-min{background:rgba(90,209,230,.18);color:var(--cyan)}
-.t-max{background:rgba(255,107,74,.18);color:var(--coral)}
-.t-sela{background:rgba(242,193,78,.18);color:var(--gold)}
-#tide{width:100%;height:190px;display:block;border-radius:10px;background:#05080f;border:1px solid var(--line);margin:4px 0}
-#log{font-size:13px;color:var(--mute);margin:6px 0 0;padding-left:16px;max-height:84px;overflow:auto}
+.tbl{overflow-x:auto}
+.tag{display:inline-block;font-size:11.5px;font-weight:500;padding:1px 8px;border-radius:99px;font-family:Geist,sans-serif}
+.t-min{background:rgba(156,195,230,.16);color:var(--cyan)}
+.t-max{background:rgba(242,167,160,.16);color:var(--coral)}
+.t-sela{background:rgba(233,196,106,.16);color:var(--gold)}
+#tide{width:100%;height:180px;display:block;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line);margin:6px 0}
+#log{font-size:12px;color:var(--mute2);margin:6px 0 0;padding-left:16px;max-height:84px;overflow:auto}
+.profp{width:100%;border-radius:14px;padding:12px 14px}
+.profp h3{font-size:13px;margin:0 0 4px}
+#d-prof{width:100%;height:150px;display:block;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line);margin:4px 0}
+
+/* theory sections */
+.alt{background:#09090c;border-block:1px solid var(--line)}
+.panel{background:linear-gradient(180deg,rgba(26,26,31,.6),rgba(14,14,17,.6));border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .ctx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.ctx .panel p{font-size:15px}
+.ctx .panel p{font-size:14.5px;color:#C8C8CE}
 .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.topic h3 small{display:block;font:500 13px "IBM Plex Sans";color:var(--gold);letter-spacing:0;margin-bottom:4px}
-.f{font-family:var(--mono);font-size:15px;background:#070c1c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
-pre{font-family:var(--mono);font-size:13px;line-height:1.5;background:#050912;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;overflow-x:auto;color:#cfd8f0}
-pre .c{color:#7c89ad}
-.see{font-size:14px;color:var(--cyan);margin:0}
+.topic p{color:#C8C8CE}
+.topic h3 small{display:block;font:500 11px Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute2);margin-bottom:6px}
+.f{font-family:var(--mono);font-size:14px;color:var(--hi);background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.55;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;overflow-x:auto;color:#D4D4D8}
+pre .c{color:#71717A}
+.see{font-size:13px;color:var(--cyan);margin:0}
 .two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
-#limbox{height:320px;border:1px solid var(--line);border-radius:14px;background:#05080f}
+#limbox{height:320px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.35)}
 #limbox>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px var(--mono);fill:var(--mute);paint-order:stroke;stroke:#05080f;stroke-width:4px}
+svg text{font:12.5px var(--mono);fill:var(--mute);paint-order:stroke;stroke:#050507;stroke-width:4px}
 .concl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.concl ul{margin:0;padding-left:18px;font-size:15px}
+.concl ul{margin:0;padding-left:18px;font-size:14.5px;color:#C8C8CE}
 .concl li{margin-bottom:6px}
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-.alt{background:#0a1024;border-block:1px solid var(--line)}
-@media(max-width:1180px){.studio{grid-template-columns:minmax(0,1fr)}.objs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.catset{flex-direction:row;flex-wrap:wrap;align-items:center}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.two,.ctx,.concl{grid-template-columns:minmax(0,1fr)}.over.tl,.over.tr{max-width:100%}.over.tr{top:auto;bottom:44px}}
-@media(max-width:700px){.side,.cards,.topics{grid-template-columns:minmax(0,1fr)}#scenebox{height:64vh}input[type=range]{width:86px}}
+footer{border-top:1px solid var(--line);color:var(--mute2);font-size:13px}
+.units{font-size:11.5px;color:var(--mute2);margin:0;padding-top:12px;border-top:1px solid var(--line)}
+
+@media (max-width:1380px){.navlinks{gap:16px}}
+@media (max-width:1260px){.navlinks{display:none}}
+@media (max-width:980px){
+ .app{height:auto;overflow:visible;min-height:0;padding:12px 0}
+ .app>header{position:relative;inset:auto;margin:0 12px 12px}
+ .pane{position:relative;inset:auto}
+ #scenebox,#defbox{position:relative;height:64vh}
+ .lay{position:relative;inset:auto;width:auto;margin:12px}
+ #card,#c-open{position:relative;top:auto;right:auto;max-height:none;width:100%}
+ .ctx,.concl,.two,.topics{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>Poços gravitacionais</b><a href="#estudio">Estúdio 3D</a><a href="#contexto">Contexto</a><a href="#modelagem">Modelagem</a><a href="#limites">Limites</a><a href="#conclusao">Conclusão</a></div></nav>
+<section class="app" id="estudio">
+<header class="glass">
+ <div class="brand"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><ellipse cx="13" cy="15" rx="11.5" ry="5" stroke="#FAFAFA" stroke-opacity=".35"/><ellipse cx="13" cy="15.8" rx="7" ry="2.9" stroke="#FAFAFA" stroke-opacity=".6"/><circle cx="13" cy="10" r="3.6" fill="#FAFAFA"/></svg><h1 style="font-size:15px;font-weight:600">Poços gravitacionais</h1></div>
+ <div class="vsep"></div>
+ <div class="seg-g" role="tablist" aria-label="Modo de visualização"><button role="tab" id="tab-sim" aria-selected="true">Sistema em 3D</button><button role="tab" id="tab-def" aria-selected="false">Deformação do plano</button></div>
+ <nav class="navlinks" aria-label="Seções"><a href="#estudio" aria-current="page">Estúdio 3D</a><a href="#contexto">Contexto</a><a href="#modelagem">Modelagem</a><a href="#limites">Limites</a><a href="#conclusao">Conclusão</a></nav>
+ <div class="hsel" id="simsel">
+  <select id="preset" aria-label="Cenário">
+   <option value="solar">Sistema Solar</option>
+   <option value="binaria">Estrela binária e planetas inclinados</option>
+   <option value="exoticos">Pulsar, anã branca e planeta de lava</option>
+   <option value="oito">Três corpos em oito</option>
+   <option value="buraco">Buraco negro e disco de asteroides</option>
+   <option value="troianos">Troianos nos pontos de Lagrange</option>
+   <option value="vazio">Construa o seu (uma estrela)</option>
+  </select>
+  <select id="vis" aria-label="Estilo visual"><option value="arcade">Poço suave</option><option value="real">Poço profundo</option></select>
+ </div>
+</header>
 
-<section class="band" id="estudio"><div class="wrap">
-<h1>Poços gravitacionais em 3D</h1>
-<p class="lede">Escolha astros no catálogo, solte-os no espaço, arraste-os para outra posição e aproxime a câmera até a superfície. O lençol embaixo é o potencial V(x, y, 0) do plano orbital; cada astro afunda no próprio poço. Os painéis calculam o Cálculo II do astro selecionado, ao vivo.</p>
+<div class="pane" id="pane-sim">
+ <div class="fig" id="scenebox">
+  <div id="loading">Carregando o motor 3D…</div>
+  <div class="vign" aria-hidden="true"></div>
+  <div id="labels"></div><div id="tip"></div>
+ </div>
 
-<div class="tabs" role="tablist"><button role="tab" id="tab-sim" aria-selected="true">Sistema em 3D</button><button role="tab" id="tab-def" aria-selected="false">Deformação do plano por astro</button></div>
-<div id="pane-sim">
-<div class="studio">
- <div class="cat panel"><h3>Catálogo</h3><div id="objs"></div>
+ <aside class="lay glass scroll side-l" aria-label="Catálogo">
+  <h2>Catálogo</h2>
+  <p>Escolha um astro e clique na cena para soltá-lo em órbita.</p>
+  <div class="seg-g" id="cattabs" role="group" aria-label="Categoria"></div>
+  <div id="objs"></div>
   <div class="catset">
-   <label class="rng" style="white-space:normal" for="vmode">Velocidade ao soltar</label>
-   <select id="vmode"><option value="circ">Órbita circular</option><option value="keep">Manter a velocidade</option><option value="zero">Parado</option></select>
-   <label class="rng">Inclinação <input type="range" id="incl" min="-80" max="80" step="1" value="0"><span id="incl-v">0°</span></label>
-   <label class="rng">Altura z <input type="range" id="hz" min="-1.5" max="1.5" step="0.05" value="0"><span id="hz-v">0</span></label>
-   <p class="note" style="margin:0">Escolha um astro e clique na cena. Arrastar ao soltar define a velocidade à mão. Shift mantém o astro escolhido para soltar vários.</p>
-  </div></div>
+   <div class="cap">Ao soltar</div>
+   <label class="rng" for="vmode">Velocidade inicial
+    <select id="vmode"><option value="circ">Órbita circular</option><option value="keep">Manter a velocidade</option><option value="zero">Parado</option></select></label>
+   <label class="rng"><span class="lh">Inclinação <span class="num" id="incl-v">0°</span></span><input type="range" id="incl" min="-80" max="80" step="1" value="0"></label>
+   <label class="rng"><span class="lh">Altura z <span class="num" id="hz-v">0</span></span><input type="range" id="hz" min="-1.5" max="1.5" step="0.05" value="0"></label>
+   <p class="note">Arraste a cena para girar e use a rolagem para aproximar. Arrastar ao soltar define a velocidade à mão; Shift mantém o astro escolhido para soltar vários.</p>
+  </div>
+ </aside>
 
- <div>
-  <div class="fig" id="scenebox">
-   <div id="loading">Carregando o motor 3D…</div>
-   <div id="labels"></div><div id="tip"></div>
-   <div class="over tl"><select id="preset" aria-label="Cenário">
-     <option value="solar">Sistema Solar</option>
-     <option value="binaria">Estrela binária e planetas inclinados</option>
-     <option value="exoticos">Pulsar, anã branca e planeta de lava</option>
-     <option value="oito">Três corpos em oito</option>
-     <option value="buraco">Buraco negro e disco de asteroides</option>
-     <option value="troianos">Troianos nos pontos de Lagrange</option>
-     <option value="vazio">Construa o seu (uma estrela)</option>
-    </select><select id="vis" aria-label="Estilo visual"><option value="real">Visual: realista (poço fundo)</option><option value="arcade">Visual: arcade (poço suave)</option></select><span class="hud" id="hud"></span></div>
-   <div class="over tr">
-    <button id="play" aria-pressed="false">Pausar</button>
-    <button id="reset">Recomeçar</button>
-    <button id="center">Centralizar</button>
-    <button id="full">Tela cheia</button>
-   </div>
+ <div class="lay mid">
+  <div class="glass pill"><span id="live" aria-hidden="true"></span><span class="num" id="hud"></span></div>
+  <button class="glass chip" id="c-open">ⓘ Mostrar dados</button>
+  <div class="glass" id="card"><div class="cardbar"><button class="chip" id="c-back">← Visão geral</button><span class="sp"></span><button class="chip" id="c-min" aria-pressed="false" title="Recolher (tecla I)">Recolher ▴</button><button class="chip" id="c-x" aria-label="Fechar dados" title="Fechar dados">✕</button></div>
+   <h2 id="c-name"></h2><p class="sub" id="c-type"></p><p id="c-desc"></p>
+   <p class="cardh" id="c-realh">Dados reais</p><dl class="kv" id="c-real"></dl>
+   <p class="cardh">Na simulação (unidades normalizadas)</p><div class="fxs" id="c-sim"></div>
+   <label class="rng"><span class="lh">Velocidade orbital <span class="num" id="c-vel-v"></span></span><input type="range" id="c-vel" min="0" max="1.6" step="0.01"></label>
+   <p class="note">Em múltiplos da velocidade de órbita circular √(M/r). 1,00 = circular; a partir de √2 ≈ 1,41 o astro escapa.</p>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="chip" id="c-circ">Órbita circular</button><button class="chip" id="c-spin" aria-pressed="true">Girar câmera</button></div></div>
+  <div class="midbot">
    <div class="hint" id="hint"></div>
-   <div id="qbar" aria-label="Ir até um astro"></div>
-   <button class="chip" id="c-open">ⓘ Mostrar dados</button>
-   <div id="card"><div class="cardbar"><button class="chip" id="c-back">← Visão geral</button><span class="sp"></span><button class="chip" id="c-min" aria-pressed="false" title="Recolher (tecla I)">Recolher ▴</button><button class="chip" id="c-x" aria-label="Fechar dados" title="Fechar dados">✕</button></div>
-    <h2 id="c-name"></h2><p class="sub" id="c-type"></p><p id="c-desc"></p>
-    <p class="cardh" id="c-realh">Dados reais</p><dl class="kv" id="c-real"></dl>
-    <p class="cardh">Na simulação (unidades normalizadas)</p><div class="fxs" id="c-sim"></div>
-    <label class="rng" style="margin-top:6px">Velocidade orbital <input type="range" id="c-vel" min="0" max="1.6" step="0.01"><span id="c-vel-v"></span></label>
-    <p class="note">Em múltiplos da velocidade de órbita circular √(M/r). 1,00 = circular; a partir de √2 ≈ 1,41 o astro escapa.</p>
-    <div class="selrow" style="margin-top:8px"><button class="chip" id="c-circ">Órbita circular</button><button class="chip" id="c-spin" aria-pressed="true">Girar câmera</button></div></div>
-  </div>
-  <div class="ctl">
-   <label class="rng">Tempo <input type="range" id="speed" min="0" max="12" step="1" value="10"><span id="speed-v" style="min-width:150px"></span></label>
-   <label class="rng">Tamanho dos astros <input type="range" id="size" min="1" max="6" step="0.1" value="2.8"><span id="size-v">2.8×</span></label>
-  </div>
-  <div class="ctl">
-   <button class="chip" data-t="sheet" aria-pressed="true">Lençol do potencial</button>
-   <button class="chip" data-t="sit" aria-pressed="true">Astros no poço</button>
-   <button class="chip" data-t="levels" aria-pressed="true">Curvas de nível</button>
-   <button class="chip" data-t="orbits" aria-pressed="true">Órbitas</button>
-   <button class="chip" data-t="trails" aria-pressed="false">Trilhas</button>
-   <button class="chip" data-t="forces" aria-pressed="true">Forças −∇V</button>
-   <button class="chip" data-t="lpts" aria-pressed="true">Pontos de Lagrange</button>
-   <button class="chip" data-t="tan" aria-pressed="true">Plano tangente</button>
-   <button class="chip" data-t="names" aria-pressed="true">Nomes</button>
+   <div class="glass" id="qbar" aria-label="Ir até um astro"></div>
+   <div class="glass dock">
+    <div class="dock-top">
+     <div class="dock-btns">
+      <button class="ib" id="play" aria-pressed="false" aria-label="Pausar"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
+      <button class="ib" id="reset" aria-label="Recomeçar" title="Recomeçar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button class="ib" id="center" aria-label="Centralizar câmera" title="Centralizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button class="ib" id="full" aria-label="Tela cheia" title="Tela cheia"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+     </div>
+     <div class="dsep"></div>
+     <label class="rng" style="flex:1 1 200px"><span class="lh">Tempo <span class="num" id="speed-v"></span></span><input type="range" id="speed" min="0" max="12" step="1" value="10"></label>
+     <div class="dsep"></div>
+     <label class="rng" style="flex:1 1 130px"><span class="lh">Tamanho <span class="num" id="size-v">2.8×</span></span><input type="range" id="size" min="1" max="6" step="0.1" value="2.8"></label>
+    </div>
+    <div class="dock-layers" role="group" aria-label="Camadas da cena">
+     <span class="cap" style="margin-right:4px">Camadas</span>
+     <button class="tog" data-t="sheet" aria-pressed="true"><i aria-hidden="true"></i>Lençol do potencial</button>
+     <button class="tog" data-t="sit" aria-pressed="true"><i aria-hidden="true"></i>Astros no poço</button>
+     <button class="tog" data-t="levels" aria-pressed="true"><i aria-hidden="true"></i>Curvas de nível</button>
+     <button class="tog" data-t="orbits" aria-pressed="true"><i aria-hidden="true"></i>Órbitas</button>
+     <button class="tog" data-t="trails" aria-pressed="false"><i aria-hidden="true"></i>Trilhas</button>
+     <button class="tog" data-t="forces" aria-pressed="true"><i aria-hidden="true"></i>Forças −∇V</button>
+     <button class="tog" data-t="lpts" aria-pressed="true"><i aria-hidden="true"></i>Pontos de Lagrange</button>
+     <button class="tog" data-t="tan" aria-pressed="true"><i aria-hidden="true"></i>Plano tangente</button>
+     <button class="tog" data-t="names" aria-pressed="true"><i aria-hidden="true"></i>Nomes</button>
+    </div>
+   </div>
   </div>
  </div>
 
- <div class="side">
-  <div class="panel"><h3>Astro selecionado</h3>
-   <div class="selrow"><select id="sel" aria-label="Astro selecionado"></select></div>
-   <div class="selrow"><button class="chip" id="fly">Aproximar</button><button class="chip" id="follow" aria-pressed="false">Seguir</button><button class="chip" id="circ">Órbita circular</button><button class="chip" id="slow">Frear</button><button class="chip" id="fast">Acelerar</button><button class="chip" id="remove">Remover</button></div>
-   <label class="rng" id="mass-l">Massa <input type="range" id="mass" min="-5" max="0.7" step="0.05"><span id="mass-v"></span></label>
-   <div class="fxs" id="fx-sel"></div></div>
-  <div class="panel"><h3>Hessiana 3×3 (tensor de maré)</h3>
+ <aside class="lay glass scroll side-r" aria-label="Astro selecionado e Cálculo II ao vivo">
+  <div class="selhead"><span id="selorb" aria-hidden="true"></span><div><label for="sel" class="cap">Astro selecionado</label><select id="sel"></select></div></div>
+  <div class="grp">
+   <button id="follow" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Seguir</button>
+   <button id="fly"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>Aproximar</button>
+   <button id="circ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Circular</button>
+   <button id="slow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5"/></svg>Frear</button>
+   <button id="fast"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Acelerar</button>
+   <button id="remove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Remover</button>
+  </div>
+  <label class="rng" id="mass-l"><span class="lh">Massa <span class="num" id="mass-v"></span></span><input type="range" id="mass" min="-5" max="0.7" step="0.05"></label>
+  <div class="calch"><h2>Cálculo II ao vivo</h2><div><span id="lbl-contas">Contas</span><button class="sw" id="contas" aria-labelledby="lbl-contas" aria-pressed="true"><span></span></button></div></div>
+  <div class="fxs" id="fx-sel"></div>
+  <div class="sec"><h3>Hessiana 3×3 (tensor de maré)</h3>
    <p class="fxlbl">H = [ ∂²V / ∂x<sub>i</sub>∂x<sub>j</sub> ] <b>⟶</b></p>
    <div class="mat" id="r-h"></div>
    <div class="fxs" id="fx-hes"></div>
    <p class="note">Traço zero é a equação de Laplace ∇²V = 0: no espaço vazio V não tem máximo nem mínimo. Autovalor positivo de −H estica o astro na direção de quem o atrai.</p></div>
-  <div class="panel"><h3>Aproximação linear ao longo de v</h3>
+  <div class="sec"><h3>Aproximação linear ao longo de v</h3>
    <div class="fxs" id="fx-lin"></div>
-   <div class="scroll"><table><thead><tr><th>Δt</th><th>V(P+vΔt)</th><th>L</th><th>erro/|Δr|</th></tr></thead><tbody id="r-lin"></tbody></table></div>
+   <div class="tbl"><table><thead><tr><th>Δt</th><th>V(P+vΔt)</th><th>L</th><th>erro/|Δr|</th></tr></thead><tbody id="r-lin"></tbody></table></div>
    <p class="note">erro/|Δr| = |V(P+Δr) − L| / |Δr| → 0 quando Δr → 0: V é diferenciável em P.</p></div>
- </div>
+  <div class="sec"><h3>Regra da cadeia em movimento</h3>
+   <div class="fxs" id="fx-chain"></div>
+   <p class="note">V depende da posição do astro e da de todos os outros. dV/dt soma uma parcela por variável intermediária.</p></div>
+  <div class="sec"><h3>Sistema</h3>
+   <div class="fxs" id="fx-sys"></div>
+   <ul id="log"></ul></div>
+  <div class="sec"><h3>Marés por multiplicadores de Lagrange</h3>
+   <canvas id="tide" aria-label="Pontos de maré na superfície do astro selecionado"></canvas>
+   <div class="fxs" id="fx-tide"></div>
+   <div class="tbl"><table><thead><tr><th>ponto (direção)</th><th>λ</th><th>tipo</th></tr></thead><tbody id="t-list"></tbody></table></div>
+   <p class="note">Extremos de V na superfície |X − P|² = R², resolvendo ∇V = λ∇g. Os dois extremos ficam na linha que liga o astro a quem o atrai: as duas marés altas.</p></div>
+  <div class="sec"><h3>Pontos de Lagrange do par principal</h3>
+   <p class="note" id="lp-pair" style="margin:0 0 4px"></p>
+   <div class="fxs" id="fx-lp"></div>
+   <div class="tbl"><table><thead><tr><th></th><th>(X, Y) com ∇Φ = 0</th><th>Φ<sub>XX</sub>Φ<sub>YY</sub> − Φ<sub>XY</sub>²</th><th>tipo</th></tr></thead><tbody id="lp-list"></tbody></table></div>
+   <p class="note">Pontos críticos de Φ = V − ½ω²(X² + Y²) no referencial que gira com o par, achados por Newton e classificados pelo teste da 2ª derivada.</p></div>
+  <p class="units">Unidades normalizadas, G = 1. Massas, distâncias e tamanhos são ilustrativos e fora de escala; as texturas dos astros são geradas por código, não fotos.</p>
+ </aside>
 </div>
 
-<div class="cards">
- <div class="panel"><h3 style="color:var(--cyan)">Regra da cadeia em movimento</h3>
-  <div class="fxs" id="fx-chain"></div>
-  <p class="note">V depende da posição do astro e da de todos os outros. dV/dt soma uma parcela por variável intermediária.</p></div>
- <div class="panel"><h3 style="color:var(--gold)">Sistema</h3>
-  <div class="fxs" id="fx-sys"></div>
-  <ul id="log"></ul></div>
- <div class="panel"><h3 style="color:var(--coral)">Marés por multiplicadores de Lagrange</h3>
-  <canvas id="tide" aria-label="Pontos de maré na superfície do astro selecionado"></canvas>
-  <div class="fxs" id="fx-tide"></div>
-  <div class="scroll"><table><thead><tr><th>ponto (direção)</th><th>λ</th><th>tipo</th></tr></thead><tbody id="t-list"></tbody></table></div>
-  <p class="note">Extremos de V na superfície |X − P|² = R², resolvendo ∇V = λ∇g. Os dois extremos ficam na linha que liga o astro a quem o atrai: as duas marés altas.</p></div>
- <div class="panel"><h3>Pontos de Lagrange do par principal</h3>
-  <p class="note" id="lp-pair" style="margin:0 0 4px"></p>
-  <div class="fxs" id="fx-lp"></div>
-  <div class="scroll"><table><thead><tr><th></th><th>(X, Y) com ∇Φ = 0</th><th>Φ<sub>XX</sub>Φ<sub>YY</sub> − Φ<sub>XY</sub>²</th><th>tipo</th></tr></thead><tbody id="lp-list"></tbody></table></div>
-  <p class="note">Pontos críticos de Φ = V − ½ω²(X² + Y²) no referencial que gira com o par, achados por Newton e classificados pelo teste da 2ª derivada.</p></div>
-</div>
-<p class="note">Unidades normalizadas, G = 1. Massas, distâncias e tamanhos são ilustrativos e fora de escala; as texturas dos astros são geradas por código, não fotos.</p>
-</div>
-<div id="pane-def" hidden>
-<div class="studio">
- <div class="cat panel"><h3>Escolha o astro</h3><div class="objs" id="d-objs"></div>
+<div class="pane" id="pane-def" hidden>
+ <div class="fig" id="defbox"></div>
+ <aside class="lay glass scroll side-l" aria-label="Escolha o astro">
+  <h2>Escolha o astro</h2>
+  <p>Um astro por vez sobre o lençol do potencial, com massa e raio à sua escolha.</p>
+  <div class="objs" id="d-objs"></div>
   <div class="catset">
-   <label class="rng">Massa <input type="range" id="d-m" min="-2" max="6" step="0.01" value="0" aria-label="Massa (controle deslizante)"></label>
+   <div class="cap">Massa e raio</div>
+   <label class="rng">Massa<input type="range" id="d-m" min="-2" max="6" step="0.01" value="0" aria-label="Massa (controle deslizante)"></label>
    <label class="numin">ou digite <input id="d-mn" type="text" inputmode="decimal" autocomplete="off" aria-describedby="d-mh"> M⊕</label>
-   <p class="range-h" id="d-mh">Permitido: de 0,01 a 1.000.000 massas da Terra (Lua ≈ 0,0123 · Sol ≈ 333.000)</p><p class="note" id="d-m-v" style="margin:0 0 6px"></p>
-   <label class="rng">Raio <input type="range" id="d-r" min="-1" max="2.1" step="0.005" value="0" aria-label="Raio (controle deslizante)"></label>
+   <p class="range-h" id="d-mh">Permitido: de 0,01 a 1.000.000 massas da Terra (Lua ≈ 0,0123 · Sol ≈ 333.000)</p><p class="note num" id="d-m-v" style="margin:0"></p>
+   <label class="rng">Raio<input type="range" id="d-r" min="-1" max="2.1" step="0.005" value="0" aria-label="Raio (controle deslizante)"></label>
    <label class="numin">ou digite <input id="d-rn" type="text" inputmode="decimal" autocomplete="off" aria-describedby="d-rh"> R⊕</label>
-   <p class="range-h" id="d-rh">Permitido: de 0,1 a 125 raios da Terra (Lua ≈ 0,27 · Sol ≈ 109)</p><p class="note" id="d-r-v" style="margin:0 0 6px"></p>
-   <button class="chip" id="d-lv" aria-pressed="true">Curvas de nível</button>
-   <p class="note" style="margin:0">Mesma massa com raio menor (menos volume) deixa o poço mais fundo. Compare o <b>Sol</b> com a <b>Anã branca</b>: quase a mesma massa, volumes muito diferentes.</p>
-  </div></div>
- <div>
-  <div class="fig" id="defbox"><div class="over tl"><span class="hud" id="d-hud"></span></div><div class="hint" id="d-tip" style="bottom:10px">Passe o mouse sobre o lençol para ler Φ(r) e g(r) · arraste para girar · roda aproxima</div></div>
-  <div class="panel" style="margin-top:10px"><h3>Corte do poço: Φ(r) ao longo de um raio</h3><canvas id="d-prof" aria-label="Gráfico do potencial em função da distância ao centro"></canvas>
-   <p class="note">Dentro da esfera (ciano) Φ é uma parábola, −GM(3R² − r²)/(2R³); fora (dourado) é −GM/r. As duas partes se encontram em r = R com o mesmo valor e a mesma inclinação: Φ é contínua e derivável. Tracejado: a Terra, para comparar.</p></div>
+   <p class="range-h" id="d-rh">Permitido: de 0,1 a 125 raios da Terra (Lua ≈ 0,27 · Sol ≈ 109)</p><p class="note num" id="d-r-v" style="margin:0"></p>
+   <div><button class="tog" id="d-lv" aria-pressed="true"><i aria-hidden="true"></i>Curvas de nível</button></div>
+   <p class="note">Mesma massa com raio menor (menos volume) deixa o poço mais fundo. Compare o <b>Sol</b> com a <b>Anã branca</b>: quase a mesma massa, volumes muito diferentes.</p>
+  </div>
+ </aside>
+ <div class="lay mid">
+  <div class="glass pill"><span class="num" id="d-hud"></span></div>
+  <div class="midbot">
+   <div class="hint" id="d-tip">Passe o mouse sobre o lençol para ler Φ(r) e g(r) · arraste para girar · roda aproxima</div>
+   <div class="glass profp"><h3>Corte do poço: Φ(r) ao longo de um raio</h3><canvas id="d-prof" aria-label="Gráfico do potencial em função da distância ao centro"></canvas>
+    <p class="note">Dentro da esfera (ciano) Φ é uma parábola, −GM(3R² − r²)/(2R³); fora (dourado) é −GM/r. As duas partes se encontram em r = R com o mesmo valor e a mesma inclinação: Φ é contínua e derivável. Tracejado: a Terra, para comparar.</p></div>
+  </div>
  </div>
- <div class="side"><div class="panel"><h3>O Cálculo do astro escolhido</h3><div class="fxs" id="fx-def"></div>
-  <p class="note">G = 6,674·10⁻¹¹ N·m²/kg², M⊕ = 5,972·10²⁴ kg, R⊕ = 6.371 km. O lençol usa escala logarítmica na profundidade para caber da Lua ao Sol na mesma régua.</p></div></div>
+ <aside class="lay glass scroll side-r" aria-label="O Cálculo do astro escolhido">
+  <h2>O Cálculo do astro escolhido</h2>
+  <div class="fxs" id="fx-def"></div>
+  <p class="units">G = 6,674·10⁻¹¹ N·m²/kg², M⊕ = 5,972·10²⁴ kg, R⊕ = 6.371 km. O lençol usa escala logarítmica na profundidade para caber da Lua ao Sol na mesma régua.</p>
+ </aside>
 </div>
-</div>
-</div></section>
+</section>
 
 <section class="band alt" id="contexto"><div class="wrap">
 <h2>Por que isso importa em computação</h2>
+<p class="lede" style="color:var(--mute)">Escolha astros no catálogo, solte-os no espaço, arraste-os para outra posição e aproxime a câmera até a superfície. O lençol embaixo é o potencial V(x, y, 0) do plano orbital; cada astro afunda no próprio poço. Os painéis calculam o Cálculo II do astro selecionado, ao vivo.</p>
 <p>Um sistema gravitacional é o exemplo físico mais limpo de uma função de várias variáveis que um programa precisa avaliar, derivar e integrar milhares de vezes por quadro.</p>
 <div class="ctx">
  <div class="panel"><h3>Computação gráfica e jogos</h3><p>Motores 3D calculam F = −m∇V para cada corpo a cada quadro e integram a trajetória. A própria cena usa Cálculo II na GPU: normais de superfície são gradientes, e as linhas de grade e curvas de nível do lençol usam derivadas de tela (fwidth) nos shaders.</p></div>
@@ -339,7 +443,7 @@ tipo = D &lt; 0 ? 'sela' : (Fxx &gt; 0 ? 'mínimo' : 'máximo');</pre>
 J = [[H - 2λI, -2(X-P)], [2(X-P)ᵀ, 0]]   <span class="c">// J·Δ = -F</span></pre>
   <p class="see">No estúdio: cartão Marés.</p></div>
 </div>
-<div class="panel" style="margin-top:14px"><h3><small style="display:block;font:500 13px 'IBM Plex Sans';color:var(--gold);margin-bottom:4px">Extra: integrais</small>Integração numérica e conservação de energia</h3>
+<div class="panel" style="margin-top:14px"><h3><small style="display:block;font:500 13px Geist;color:var(--gold);margin-bottom:4px">Extra: integrais</small>Integração numérica e conservação de energia</h3>
 <p>As trajetórias vêm de integrar X″ = −∇V com o método de Verlet (velocidade), que preserva bem a energia. Como a força é um gradiente, o trabalho ∫ F · dr só depende das pontas e vale −ΔU, então E = K + U fica constante. O cartão Sistema mostra a variação de E.</p></div>
 </div></section>
 
@@ -551,7 +655,7 @@ function makeVisual(b){const g=new THREE.Group();scene.add(g);const tilt=new THR
  const trail=new THREE.Line(tg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));trail.frustumCulled=false;scene.add(trail);v.trail={line:trail,N,n:0,arr:tp};
  const lb=document.createElement('div');lb.className='lbl';lb.textContent=b.name;$('#labels').append(lb);v.label=lb;
  if(b.m>0||b.kind==='comet'||b.kind==='probe'){const og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.BufferAttribute(new Float32Array(ORB_N*3),3));
-  const ol=new THREE.LineLoop(og,new THREE.LineBasicMaterial({color:new THREE.Color(b.kind==='bh'?'#ff9d4a':b.col),transparent:true,opacity:arcade?.9:.45,depthWrite:false}));ol.frustumCulled=false;ol.visible=false;scene.add(ol);v.orbit=ol;}
+  const ol=new THREE.LineLoop(og,new THREE.LineBasicMaterial({color:new THREE.Color(arcade?'#ffffff':b.kind==='bh'?'#ff9d4a':b.col),transparent:true,opacity:arcade?.28:.45,depthWrite:false}));ol.frustumCulled=false;ol.visible=false;scene.add(ol);v.orbit=ol;}
  return v;}
 const ORB_N=256;
 /* órbita kepleriana osculadora em torno do corpo dominante: cônica r(θ) = p/(1 + e·cos θ) */
@@ -656,9 +760,9 @@ const sheetMat=new THREE.ShaderMaterial({uniforms:{L:{value:3},c:{value:new THRE
  float d=vD*12.;float cl=abs(fract(d-.5)-.5)/fwidth(d);float cline=(1.-min(cl,1.))*cont*step(.04,vD);
  vec2 e=abs(vW-c)/L;float edge=1.-smoothstep(.68,1.,max(e.x,e.y));
  vec3 o=col*(.22+1.15*line)+vec3(1.,.8,.38)*cline*1.2;float a=(.07+.62*line+.32*vD+.85*cline)*edge*fade;
- if(style>.5){float r=length(vW-c)/L;vec3 base=mix(vec3(.16,.04,.32),vec3(.05,.02,.14),smoothstep(0.,1.,r));base=mix(base,vec3(.75,.15,.65),smoothstep(.05,.9,vD)*.6);
-  vec3 lc=mix(vec3(.25,.95,1.),vec3(1.,.38,.88),smoothstep(.0,.55,vD));float glowL=1.-min(min(gg.x,gg.y)*.35,1.);
-  o=base*.9+lc*(line*1.25+glowL*.25)+vec3(1.,.92,.55)*cline*.9;a=(.30+.55*line+.18*glowL+.6*cline)*edge*fade;}
+ if(style>.5){float r=length(vW-c)/L;float fr=1.-smoothstep(.1,1.,r);fr*=fr;
+  vec3 lc=vec3(.82,.84,.92);
+  o=lc*(.35+.65*line)+vec3(.62,.67,.86)*vD*.4+vec3(.96,.96,1.)*cline*.6;a=(.015+line*(.07+.5*fr)+.10*vD*fr+.38*cline)*edge*fade;}
  gl_FragColor=vec4(o,clamp(a,0.,1.));}`,
  transparent:true,depthWrite:false,side:THREE.DoubleSide});
 const sheet=new THREE.Mesh(sheetGeo,sheetMat);sheet.frustumCulled=false;sheet.renderOrder=-1;scene.add(sheet);
@@ -833,7 +937,7 @@ function place2D(el,P,dx,dy){pv.set(P[0],P[1],P[2]).project(camera);if(pv.z>1||p
 /* ---------- UI readouts ---------- */
 function updateUI(){const en=energy();setFx('s-t',fmt(simT/YEAR,3)+' anos','= '+fmt(simT,2)+' / '+fmt(YEAR,3));setFx('s-n',B.length,B.filter(b=>b.m>0).length+' com massa');
  setFx('s-e',fmt(en.E,5),'= '+sumS([en.K,en.U],5));setFx('s-de',fmt(Math.abs((en.E-E0)/(E0||1))*100,4)+' %','= ('+fmt(en.E,6)+' − ('+fmt(E0,6)+')) / ('+fmt(E0,6)+')');setFx('s-mom',fmt(en.P,4),'≈ 0: nenhuma força externa');
- $('#hud').textContent=(paused||!TIME[+$('#speed').value]?'Parado · ':'')+'Ano '+(simT/YEAR).toFixed(2)+' · '+B.length+' astros';updCard();
+ $('#live').style.background=paused||!TIME[+$('#speed').value]?'#71717A':'#4ADE80';$('#hud').textContent=(paused||!TIME[+$('#speed').value]?'Parado · ':'')+'Ano '+(simT/YEAR).toFixed(2)+' · '+B.length+' astros';updCard();
  if(pair){const Mp=pair.a.m+pair.b.m;setFx('lp-mu',fmt(pair.mu,4),'= '+fmt(pair.b.m,4)+' / ('+fmt(pair.a.m,4)+' + '+fmt(pair.b.m,4)+')');setFx('lp-w',fmt(Math.sqrt(Mp/pair.d**3),4),'= √('+fmt(Mp,4)+' / '+fmt(pair.d,3)+'³)');
   setFx('lp-n',pair.pts.length+' pontos',pair.pts.map(p=>p.name+': '+p.type).join(' · '));$('#lp-pair').textContent=pair.a.name+' + '+pair.b.name+': μ = '+fmt(pair.mu,4)+', excentricidade ≈ '+fmt(pair.ecc,2)+(pair.ecc>0.2?' (órbita pouco circular, pontos aproximados)':'');
   $('#lp-list').innerHTML=pair.pts.map(p=>`<tr><td>${p.name}</td><td>(${fmt(p.X,3)}, ${fmt(p.Y,3)})</td><td>${fmt(p.D,2)}</td><td>${tag(p.type)}</td></tr>`).join('');}
@@ -862,26 +966,29 @@ const tc=$('#tide'),tx=tc.getContext('2d');
 const shade=(c,k)=>{const n=parseInt(c.slice(1),16);const f=x=>Math.max(0,Math.min(255,Math.round(k>0?x+(255-x)*k:x*(1+k))));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;};
 function arrow2t(x1,y1,x2,y2,col){const a=Math.atan2(y2-y1,x2-x1);tx.strokeStyle=col;tx.fillStyle=col;tx.lineWidth=2;tx.beginPath();tx.moveTo(x1,y1);tx.lineTo(x2,y2);tx.stroke();tx.beginPath();tx.moveTo(x2,y2);tx.lineTo(x2-7*Math.cos(a-0.45),y2-7*Math.sin(a-0.45));tx.lineTo(x2-7*Math.cos(a+0.45),y2-7*Math.sin(a+0.45));tx.closePath();tx.fill();}
 function drawTide(b,T,dm){const r=tc.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;if(tc.width!==Math.round(r.width*d)){tc.width=Math.round(r.width*d);tc.height=Math.round(r.height*d);}
- tx.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height;tx.clearRect(0,0,w,h);if(!b||!dm){tx.fillStyle='#9fabc9';tx.font='13px "IBM Plex Sans",sans-serif';tx.fillText('Selecione um astro com vizinhos.',12,24);return;}
+ tx.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height;tx.clearRect(0,0,w,h);if(!b||!dm){tx.fillStyle='#9fabc9';tx.font='13px Geist,sans-serif';tx.fillText('Selecione um astro com vizinhos.',12,24);return;}
  const e1=norm(sub(dm.p,b.p));let n=cross(e1,sub(b.v,dm.v));n=len(n)>1e-9?norm(n):(Math.abs(e1[2])<0.9?norm(cross(e1,[0,0,1])):[1,0,0]);const e2=cross(n,e1);
  const cx=w*0.42,cy=h/2,R=Math.min(h*0.33,w*0.22);const f=ext(b.p,b),ev=eig3(f.H.map(r=>r.map(x=>-x))),k=Math.min(0.35,0.12+0.04*Math.log10(1+Math.abs(ev[0])*10));
  tx.fillStyle='rgba(79,163,255,.18)';tx.strokeStyle='rgba(79,163,255,.6)';tx.lineWidth=1.2;tx.beginPath();tx.ellipse(cx,cy,R*(1+k),R*(1-k/2),0,0,6.283);tx.fill();tx.stroke();
  const col=b.kind==='bh'?'#333333':b.col;const g=tx.createRadialGradient(cx-R*.3,cy-R*.3,2,cx,cy,R);g.addColorStop(0,shade(col,.5));g.addColorStop(1,shade(col,-.6));tx.fillStyle=g;tx.beginPath();tx.arc(cx,cy,R,0,6.283);tx.fill();
- const ax=w-14;arrow2t(cx+R*(1+k)+8,cy,ax,cy,'#c8d0e8');tx.fillStyle='#c8d0e8';tx.font='12.5px "IBM Plex Sans",sans-serif';tx.textAlign='right';tx.fillText('rumo a '+dm.name,ax,cy-10);tx.textAlign='left';
+ const ax=w-14;arrow2t(cx+R*(1+k)+8,cy,ax,cy,'#c8d0e8');tx.fillStyle='#c8d0e8';tx.font='12.5px Geist,sans-serif';tx.textAlign='right';tx.fillText('rumo a '+dm.name,ax,cy-10);tx.textAlign='left';
  for(const o of T||[]){const u=sub(o.X,b.p),px=cx+dot(u,e1)/b.r*R,py=cy-dot(u,e2)/b.r*R,c=o.type==='máximo'?'#ff6b4a':o.type==='mínimo'?'#5ad1e6':'#f2c14e';
   const gn=norm(o.g),nn=norm(u),sg=Math.sign(o.lam||1);arrow2t(px,py,px+dot(gn,e1)*26,py-dot(gn,e2)*26,'#ff6b4a');arrow2t(px,py,px+dot(nn,e1)*18*sg,py-dot(nn,e2)*18*sg,'#f2c14e');
   tx.strokeStyle=c;tx.lineWidth=2.5;tx.beginPath();tx.arc(px,py,6,0,6.283);tx.stroke();}
- tx.fillStyle='#9fabc9';tx.font='12px "IBM Plex Sans",sans-serif';tx.fillText('∇V coral, ∇g dourado: paralelos',10,h-10);}
+ tx.fillStyle='#9fabc9';tx.font='12px Geist,sans-serif';tx.fillText('∇V coral, ∇g dourado: paralelos',10,h-10);}
 
 /* ---------- controls ---------- */
 const groups={};for(const [k,c] of Object.entries(CAT))(groups[c.g]=groups[c.g]||[]).push([k,c]);
 $('#objs').innerHTML=Object.entries(groups).map(([g,list])=>`<p class="grp">${g}</p><div class="objs">${list.map(([k,c])=>`<button class="obj" data-o="${k}" aria-pressed="false" title="m = ${c.m||'≈ 0'}"><i style="background:${c.kind==='bh'?'radial-gradient(#000 45%,#ff9d4a 52%,#000 78%)':c.kind==='star'||c.kind==='pulsar'?`radial-gradient(#fff 10%,${c.col} 60%)`:c.col}"></i><span>${c.name}</span></button>`).join('')}</div>`).join('');
 document.querySelectorAll('.obj').forEach(btn=>btn.addEventListener('click',()=>{armed=armed===btn.dataset.o?null:btn.dataset.o;syncArm();}));
+{const gs=[...document.querySelectorAll('#objs .objs')],names=Object.keys(groups);const pick=i=>{gs.forEach((g,j)=>g.classList.toggle('on',j===i));document.querySelectorAll('#cattabs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));};
+ $('#cattabs').innerHTML=names.map(g=>'<button>'+(g==='Pequenos corpos'?'Pequenos':g)+'</button>').join('');document.querySelectorAll('#cattabs button').forEach((b,i)=>b.addEventListener('click',()=>pick(i)));pick(1);}
 function syncArm(){$('#hint').style.opacity=1;document.querySelectorAll('.obj').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===armed));box.classList.toggle('arm',!!armed);ghost.visible=false;
  $('#hint').textContent=armed?'Clique para soltar: '+CAT[armed].name+'. Arraste para escolher a velocidade. Esc cancela.':'Arraste o fundo para girar · botão direito move · roda aproxima · clique num astro para vê-lo de perto · arraste-o para reposicioná-lo (Alt muda a altura).';}
+function mixHex(a,b,t){const p=new THREE.Color(a),q=new THREE.Color(b);return '#'+p.lerp(q,t).getHexString();}
 function fillSel(){const s=$('#sel'),list=[...B].sort((a,b)=>b.m-a.m);s.innerHTML='<option value="">Nenhum</option>'+list.filter(b=>b.m>0||b.kind==='probe'||b.kind==='comet'||b===sel).map(b=>`<option value="${b.id}">${b.name.replace(/</g,'&lt;')}</option>`).join('');s.value=sel?sel.id:'';
  const m=sel&&sel.m>0;$('#mass').disabled=!m;$('#mass-l').style.opacity=m?1:.45;if(m){$('#mass').value=Math.log10(sel.m);$('#mass-v').textContent=fmt(sel.m,4);}else $('#mass-v').textContent=sel?'≈ 0 (teste)':'';
- renderQbar();['remove','fly','circ','slow','fast','follow'].forEach(id=>$('#'+id).disabled=!sel);$('#follow').setAttribute('aria-pressed',!!followB&&followB===sel);}
+ $('#selorb').style.background=!sel?'#333':sel.kind==='bh'?'radial-gradient(circle,#000 0 42%,#F59E5B 52%,rgba(0,0,0,.2) 78%)':'radial-gradient(circle at 34% 30%,'+mixHex(sel.col,'#ffffff',.55)+' 0,'+sel.col+' 48%,'+mixHex(sel.col,'#000000',.6)+' 100%)';renderQbar();['remove','fly','circ','slow','fast','follow'].forEach(id=>$('#'+id).disabled=!sel);$('#follow').setAttribute('aria-pressed',!!followB&&followB===sel);}
 $('#sel').addEventListener('change',e=>{sel=B.find(b=>b.id===+e.target.value)||null;fillSel();});
 $('#fly').addEventListener('click',()=>sel&&enterFocus(sel));
 $('#follow').addEventListener('click',()=>{followB=followB===sel?null:sel;fillSel();});
@@ -890,10 +997,11 @@ const scaleV=k=>{if(!sel)return;const dm=dominant(sel),base=dm?dm.v:[0,0,0];sel.
 $('#slow').addEventListener('click',()=>scaleV(0.85));$('#fast').addEventListener('click',()=>scaleV(1.15));
 $('#remove').addEventListener('click',()=>{if(!sel)return;logEv(sel.name+' removido');removeBody(sel);sel=null;accAll();E0=energy().E;fillSel();});
 $('#mass').addEventListener('input',e=>{if(!sel||!sel.m)return;sel.m=10**+e.target.value;$('#mass-v').textContent=fmt(sel.m,4);accAll();E0=energy().E;});
-$('#play').addEventListener('click',()=>{paused=!paused;$('#play').textContent=paused?'Continuar':'Pausar';$('#play').setAttribute('aria-pressed',paused);});
+const ICO_PAUSE='<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>',ICO_PLAY='<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11a.8.8 0 0 0 1.2.7l9-5.5a.8.8 0 0 0 0-1.4l-9-5.5A.8.8 0 0 0 4 2.5z"/></svg>';
+$('#play').addEventListener('click',()=>{paused=!paused;$('#play').innerHTML=paused?ICO_PLAY:ICO_PAUSE;$('#play').setAttribute('aria-label',paused?'Continuar':'Pausar');$('#play').setAttribute('aria-pressed',paused);});
 $('#reset').addEventListener('click',()=>loadPreset($('#preset').value));
 $('#center').addEventListener('click',()=>{if(focusB){exitFocus();return;}followB=null;fly=null;const D=SP.L*2.1;const dir=camera.position.clone().sub(controls.target).normalize();controls.target.set(SP.c[0],SP.c[1],0);camera.position.copy(controls.target).addScaledVector(dir,D);fillSel();});
-$('#full').addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():box.requestFullscreen();if(p&&p.catch)p.catch(()=>{$('#hint').style.opacity=1;$('#hint').textContent='Tela cheia indisponível aqui: use F11 no navegador.';});}catch(e){}});
+$('#full').addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():$('#estudio').requestFullscreen();if(p&&p.catch)p.catch(()=>{$('#hint').style.opacity=1;$('#hint').textContent='Tela cheia indisponível aqui: use F11 no navegador.';});}catch(e){}});
 function speedLbl(){const d=TIME[+$('#speed').value];$('#speed-v').textContent=d===0?'parado':d<0?'◀ '+(-d)+' dias/s (ao contrário)':d+(d===1?' dia/s':' dias/s')+(d>=50?' · 1 ano ≈ '+(365/d).toFixed(1)+' s':'');}
 $('#speed').addEventListener('input',speedLbl);speedLbl();
 $('#size').addEventListener('input',e=>{sizeMul=+e.target.value;$('#size-v').textContent=sizeMul.toFixed(1)+'×';});
@@ -905,10 +1013,12 @@ addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&focusB&&e.target==
 function loadPreset(k){focusB=null;$('#card').style.display='none';controls.autoRotate=false;controls.minDistance=0.01;for(const b of [...B])dropVisual(b);B=[];uid=0;simT=0;seed=11;sel=null;armed=null;followB=null;fly=null;logLines=[];$('#log').innerHTML='';SP.snap=true;
  const s=PRESETS[k]();sel=s;accAll();E0=energy().E;fillSel();syncArm();}
 $('#preset').addEventListener('change',e=>loadPreset(e.target.value));
-const bgReal=new THREE.Color('#02040a'),bgArc=(()=>{const c=document.createElement('canvas');c.width=8;c.height=512;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);
- g.addColorStop(0,'#05021a');g.addColorStop(.45,'#1d0a45');g.addColorStop(.62,'#4a1460');g.addColorStop(.7,'#2a0c4f');g.addColorStop(1,'#07031a');x.fillStyle=g;x.fillRect(0,0,8,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
-function setVis(on){arcade=on;box.classList.toggle('arcade',on);scene.background=on?bgArc:bgReal;sheetMat.uniforms.style.value=on?1:0;amb.intensity=on?1.15:0.55;amb.color.set(on?0x7a6ab8:0x2a3350);
- for(const b of B){const v=b.vis;if(v.halo)v.halo.visible=on;if(v.orbit)v.orbit.material.opacity=on?.9:.45;v.trail.n=0;}SP.snap=true;$('#vis').value=on?'arcade':'real';}
+const bgReal=new THREE.Color('#02040a'),bgArc=(()=>{const W=1280,H=800,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#050507';x.fillRect(0,0,W,H);
+ [[.78,.22,.65,'46,52,102',.34],[.18,.82,.55,'58,42,78',.22],[.32,.16,.5,'28,52,86',.28],[.92,.88,.45,'23,50,58',.16],[.5,.55,.4,'38,42,72',.2]].forEach(([px,py,r,col,al])=>{const g=x.createRadialGradient(px*W,py*H,0,px*W,py*H,r*W);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.fillRect(0,0,W,H);});
+ x.save();x.translate(W/2,H*.48);x.rotate(-.18);x.scale(1,.16);const b=x.createRadialGradient(0,0,0,0,0,W*.75);b.addColorStop(0,'rgba(205,210,235,.10)');b.addColorStop(1,'rgba(205,210,235,0)');x.fillStyle=b;x.beginPath();x.arc(0,0,W*.75,0,6.283);x.fill();x.restore();
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
+function setVis(on){arcade=on;box.classList.toggle('arcade',on);scene.background=on?bgArc:bgReal;sheetMat.uniforms.style.value=on?1:0;amb.intensity=on?1.15:0.55;amb.color.set(on?0x6b7088:0x2a3350);
+ for(const b of B){const v=b.vis;if(v.halo)v.halo.visible=on;if(v.orbit){v.orbit.material.opacity=on?.28:.45;v.orbit.material.color.set(on?'#ffffff':b.kind==='bh'?'#ff9d4a':b.col);}v.trail.n=0;}SP.snap=true;$('#vis').value=on?'arcade':'real';}
 $('#vis').addEventListener('change',e=>setVis(e.target.value==='arcade'));
 function resize(){const r=box.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();}
 const roScene=new ResizeObserver(resize);roScene.observe(box);
@@ -991,7 +1101,7 @@ function dProf(){const r=dpc.getBoundingClientRect(),dp=Math.min(2,devicePixelRa
  const w=r.width,h=r.height,x=dpx;x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,h);const L=D.L,pl=58,pr=12,pt=14,pb=30,X=v=>pl+v/L*(w-pl-pr);
  const earth=r=>r>=1?-1/r:-(3-r*r)/2;const ymin=Math.min(dPhi(0),D.name==='Terra'?0:earth(0))*1.08,Y=v=>pt+v/ymin*(h-pt-pb);
  x.strokeStyle='#22305a';x.lineWidth=1;x.beginPath();x.moveTo(pl,Y(0));x.lineTo(w-pr,Y(0));x.moveTo(pl,pt);x.lineTo(pl,h-pb);x.stroke();
- x.fillStyle='#9fabc9';x.font='12px "IBM Plex Mono",monospace';x.textAlign='right';for(const f of [0,0.5,1]){const v=ymin/1.08*f;x.fillText(nf(GU*v,v&&Math.abs(GU*v)<10?1:0),pl-6,Y(v)+4);}
+ x.fillStyle='#9fabc9';x.font='12px "Geist Mono",monospace';x.textAlign='right';for(const f of [0,0.5,1]){const v=ymin/1.08*f;x.fillText(nf(GU*v,v&&Math.abs(GU*v)<10?1:0),pl-6,Y(v)+4);}
  x.textAlign='center';for(const f of [0,0.25,0.5,0.75,1])x.fillText(nf(L*f,0),X(L*f),h-pb+16);x.textAlign='left';x.fillText('Φ (MJ/kg)',4,pt+2);x.textAlign='right';x.fillText('r (R⊕)',w-pr,h-pb+16);
  if(D.name!=='Terra'){x.setLineDash([5,4]);x.strokeStyle='#5aa8ff';x.lineWidth=1.5;x.beginPath();for(let i=0;i<=300;i++){const rr=L*i/300;i?x.lineTo(X(rr),Y(earth(rr))):x.moveTo(X(rr),Y(earth(rr)));}x.stroke();x.setLineDash([]);}
  const seg=(a,b,c)=>{x.strokeStyle=c;x.lineWidth=2.6;x.beginPath();for(let i=0;i<=300;i++){const rr=a+(b-a)*i/300;i?x.lineTo(X(rr),Y(dPhi(rr))):x.moveTo(X(rr),Y(dPhi(rr)));}x.stroke();};
@@ -1005,10 +1115,11 @@ dR.domElement.addEventListener('pointermove',e=>{if(e.buttons)return;const r=dR.
 function dResize(){const r=dBox.getBoundingClientRect();if(!r.width)return;dR.setSize(r.width,r.height,false);dC.aspect=r.width/r.height;dC.updateProjectionMatrix();dProf();}
 new ResizeObserver(dResize).observe(dBox);
 let dLast=performance.now();function dFrame(){requestAnimationFrame(dFrame);if($('#pane-def').hidden)return;const now=performance.now(),dt=Math.min(0.05,(now-dLast)/1000);dLast=now;for(const [o,w] of dSpin)o.rotation.y+=w*dt;for(const m of timeMats)m.uniforms.t.value=now/1000;dCtl.update();dR.render(dS,dC);}
-function setTab(def){$('#pane-sim').hidden=def;$('#pane-def').hidden=!def;$('#tab-sim').setAttribute('aria-selected',!def);$('#tab-def').setAttribute('aria-selected',def);if(def){dResize();}else resize();}
+$('#contas').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#estudio').classList.toggle('nodet',!on);});
+function setTab(def){$('#simsel').hidden=def;$('#pane-sim').hidden=def;$('#pane-def').hidden=!def;$('#tab-sim').setAttribute('aria-selected',!def);$('#tab-def').setAttribute('aria-selected',def);if(def){dResize();}else resize();}
 $('#tab-sim').addEventListener('click',()=>setTab(false));$('#tab-def').addEventListener('click',()=>setTab(true));
 dPreset(4);dFrame();
-loadPreset('solar');resize();frame();
+loadPreset('solar');setVis(true);resize();frame();
 }
 }
 </script>
