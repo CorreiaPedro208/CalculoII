@@ -72,7 +72,13 @@ input[type=range]{accent-color:var(--gold);width:104px;height:26px}
 .tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
 .tabs button{min-height:40px;font-size:15px;padding:0 16px;border-radius:10px}
 .tabs button[aria-selected=true]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
-#defbox{height:clamp(420px,62vh,640px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#03050c}
+#defbox{height:clamp(440px,64vh,660px);border:1px solid #2c4377;border-radius:14px;overflow:hidden;background:#13213f}
+.numin{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mute)}
+.numin input{width:110px;min-height:32px;background:#070c1c;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;font:14px var(--mono)}
+.numin input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.numin input.bad{border-color:var(--coral);outline-color:var(--coral)}
+.range-h{font-size:12.5px;color:var(--mute);margin:0}
+.range-h.bad{color:var(--coral)}
 #defbox canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
 #d-prof{width:100%;height:220px;display:block;border-radius:10px;background:#05080f;border:1px solid var(--line);margin:4px 0}
 #card h2{font-size:30px;margin:6px 0 0}
@@ -192,7 +198,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
   </div>
   <div class="ctl">
    <label class="rng">Tempo <input type="range" id="speed" min="0" max="12" step="1" value="10"><span id="speed-v" style="min-width:150px"></span></label>
-   <label class="rng">Tamanho dos astros <input type="range" id="size" min="1" max="4" step="0.1" value="1.6"><span id="size-v">1.6×</span></label>
+   <label class="rng">Tamanho dos astros <input type="range" id="size" min="1" max="6" step="0.1" value="2.8"><span id="size-v">2.8×</span></label>
   </div>
   <div class="ctl">
    <button class="chip" data-t="sheet" aria-pressed="true">Lençol do potencial</button>
@@ -249,8 +255,12 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 <div class="studio">
  <div class="cat panel"><h3>Escolha o astro</h3><div class="objs" id="d-objs"></div>
   <div class="catset">
-   <label class="rng">Massa <input type="range" id="d-m" min="-2" max="6" step="0.01" value="0"></label><p class="note" id="d-m-v" style="margin:0 0 4px"></p>
-   <label class="rng">Raio <input type="range" id="d-r" min="-1" max="2.1" step="0.005" value="0"></label><p class="note" id="d-r-v" style="margin:0 0 4px"></p>
+   <label class="rng">Massa <input type="range" id="d-m" min="-2" max="6" step="0.01" value="0" aria-label="Massa (controle deslizante)"></label>
+   <label class="numin">ou digite <input id="d-mn" type="text" inputmode="decimal" autocomplete="off" aria-describedby="d-mh"> M⊕</label>
+   <p class="range-h" id="d-mh">Permitido: de 0,01 a 1.000.000 massas da Terra (Lua ≈ 0,0123 · Sol ≈ 333.000)</p><p class="note" id="d-m-v" style="margin:0 0 6px"></p>
+   <label class="rng">Raio <input type="range" id="d-r" min="-1" max="2.1" step="0.005" value="0" aria-label="Raio (controle deslizante)"></label>
+   <label class="numin">ou digite <input id="d-rn" type="text" inputmode="decimal" autocomplete="off" aria-describedby="d-rh"> R⊕</label>
+   <p class="range-h" id="d-rh">Permitido: de 0,1 a 125 raios da Terra (Lua ≈ 0,27 · Sol ≈ 109)</p><p class="note" id="d-r-v" style="margin:0 0 6px"></p>
    <button class="chip" id="d-lv" aria-pressed="true">Curvas de nível</button>
    <p class="note" style="margin:0">Mesma massa com raio menor (menos volume) deixa o poço mais fundo. Compare o <b>Sol</b> com a <b>Anã branca</b>: quase a mesma massa, volumes muito diferentes.</p>
   </div></div>
@@ -412,7 +422,7 @@ const CAT={
  sonda:{g:'Pequenos corpos',name:'Sonda',m:0,r:0.012,col:'#5ad1e6',kind:'probe'}
 };
 const EPS=0.004,EPS2=EPS*EPS,DT=0.002;
-let B=[],uid=0,sel=null,armed=null,simT=0,E0=0,logLines=[],paused=false,sizeMul=1.6,followB=null,fly=null,focusB=null;
+let B=[],uid=0,sel=null,armed=null,simT=0,E0=0,logLines=[],paused=false,sizeMul=2.8,followB=null,fly=null,focusB=null;
 const show={sheet:true,sit:true,levels:true,orbits:true,trails:false,forces:true,lpts:true,tan:true,names:true};
 const YEAR=2*Math.PI*Math.sqrt(1.2**3/1.015);/* 1 ano = período da Terra simulada */
 const TIME=[-200,-100,-50,-20,-5,-1,0,1,5,20,50,100,200];/* dias por segundo */
@@ -540,8 +550,8 @@ const ORB_N=256;
 function updOrbit(b){const v=b.vis;if(!v.orbit)return;const dm=dominant(b);if(!dm||dm.m<b.m||!show.orbits){v.orbit.visible=false;return;}
  const mu=dm.m+b.m,r=sub(b.p,dm.p),vv=sub(b.v,dm.v),R=len(r),h=cross(r,vv),eps=dot(vv,vv)/2-mu/R;if(eps>=0||len(h)<1e-9){v.orbit.visible=false;return;}
  const ev=sub(mul(cross(vv,h),1/mu),mul(r,1/R)),e=len(ev);if(e>0.97){v.orbit.visible=false;return;}
- const a=-mu/(2*eps),p=a*(1-e*e),P=e>1e-6?mul(ev,1/e):mul(r,1/R),Q=norm(cross(norm(h),P));const arr=v.orbit.geometry.attributes.position.array,c=disp(dm);
- for(let i=0;i<ORB_N;i++){const th=i/ORB_N*2*Math.PI,rr=p/(1+e*Math.cos(th));const w=add(dm.p,add(mul(P,rr*Math.cos(th)),mul(Q,rr*Math.sin(th))));const zo=show.sheet&&show.sit?hAt(w[0],w[1]):0;arr.set([w[0]-c[0],w[1]-c[1],w[2]+zo-c[2]],i*3);}
+ const a=-mu/(2*eps),p=a*(1-e*e),P=e>1e-6?mul(ev,1/e):mul(r,1/R),Q=norm(cross(norm(h),P));const arr=v.orbit.geometry.attributes.position.array,c=disp(dm),sf=b._h===dm?b._f:1;
+ for(let i=0;i<ORB_N;i++){const th=i/ORB_N*2*Math.PI,rr=p/(1+e*Math.cos(th));const w=add(dm.p,mul(add(mul(P,rr*Math.cos(th)),mul(Q,rr*Math.sin(th))),sf));const zo=sf>1?c[2]-dm.p[2]:show.sheet&&show.sit?hAt(w[0],w[1]):0;arr.set([w[0]-c[0],w[1]-c[1],w[2]+zo-c[2]],i*3);}
  v.orbit.geometry.attributes.position.needsUpdate=true;v.orbit.userData.dm=dm;v.orbit.userData.el={a,e,T:2*Math.PI*Math.sqrt(a**3/mu)};v.orbit.visible=true;}
 function dropVisual(b){const v=b.vis;if(!v)return;if(v.orbit){scene.remove(v.orbit);v.orbit.geometry.dispose();}scene.remove(v.g);scene.remove(v.trail.line);v.trail.line.geometry.dispose();if(v.extra.tail){scene.remove(v.extra.tail.tail);v.extra.tail.tail.geometry.dispose();}if(v.arrow)scene.remove(v.arrow);v.label.remove();}
 
@@ -650,7 +660,9 @@ const hAt=(x,y)=>-SP.A*depthF(potAt([x,y,0],null,0.05));
 function updateSheet(){const p=sheetGeo.attributes.position,d=depthAttr.array;for(let i=0;i<p.count;i++){const x=SP.c[0]+p.getX(i)*SP.L,y=SP.c[1]+p.getY(i)*SP.L;const f=depthF(potAt([x,y,0],null,0.05));d[i]=f;p.setZ(i,-SP.A*f);}
  p.needsUpdate=true;depthAttr.needsUpdate=true;sheet.scale.set(SP.L,SP.L,1);sheet.position.set(SP.c[0],SP.c[1],0);sheetMat.uniforms.L.value=SP.L;sheetMat.uniforms.c.value.set(SP.c[0],SP.c[1]);sheetMat.uniforms.cont.value=show.levels?1:0;sheetGeo.computeBoundingSphere();}
 const dz=b=>show.sheet&&show.sit?hAt(b.p[0],b.p[1]):0;
-const disp=b=>[b.p[0],b.p[1],b.p[2]+(b._dz||0)];
+/* luas: a posição desenhada é afastada do planeta (×_f) para não ficarem dentro dele com os astros ampliados; a física não muda */
+const disp=b=>{const h=b._h;if(h){const f=b._f;return [h.p[0]+(b.p[0]-h.p[0])*f,h.p[1]+(b.p[1]-h.p[1])*f,h.p[2]+(b.p[2]-h.p[2])*f+(h._dz||0)];}return [b.p[0],b.p[1],b.p[2]+(b._dz||0)];};
+function satSpread(){for(const b of B){b._h=null;b._f=1;const dm=dominant(b);if(!dm||dm.m<=b.m||dm.kind==='star'||dm.kind==='pulsar'||dm.kind==='bh')continue;const d=len(sub(b.p,dm.p)),need=2.4*(dm.r+b.r)*sizeMul;if(d>1e-9&&d<need){b._h=dm;b._f=need/d;}}}
 
 /* tangent plane, selection ring, arrows, lagrange markers, ghost */
 const tanG=new THREE.Group();{const pg=new THREE.PlaneGeometry(1,1);tanG.add(new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:0xff6b4a,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false})));tanG.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg),new THREE.LineBasicMaterial({color:0xff6b4a})));}
@@ -767,7 +779,7 @@ function frame(){requestAnimationFrame(frame);const dtR=Math.min(0.05,clock.getD
  const days=TIME[+$('#speed').value];
  if(!paused&&B.length&&days){const tot=days*dtR*YEAR/365.25,n=Math.min(80,Math.ceil(Math.abs(tot)/DT)),h=tot/n;for(let k=0;k<n;k++){step(h);if(k%4===3)collide();}collide();}
  sheetParams();if(show.sheet&&(frameN%2===0||!paused))updateSheet();sheet.visible=show.sheet;
- for(const b of B)b._dz=dz(b);
+ for(const b of B)b._dz=dz(b);satSpread();
  const tgt=controls.target;
  if(fly&&(!fly.b||B.includes(fly.b))){const s=Math.min(1,(now-fly.t0)/1100),e=s<.5?4*s*s*s:1-Math.pow(-2*s+2,3)/2;const bp=fly.b?V3(disp(fly.b)):fly.toP;const t=fly.from.clone().lerp(bp,e);const d=fly.fromD+(fly.toD-fly.fromD)*e;tgt.copy(t);camera.position.copy(t).addScaledVector(fly.dir,d);if(s>=1)fly=null;}
  else if(followB&&B.includes(followB)){const bp=V3(disp(followB)),d=bp.clone().sub(tgt);tgt.add(d);camera.position.add(d);}
@@ -780,7 +792,7 @@ function frame(){requestAnimationFrame(frame);const dtR=Math.min(0.05,clock.getD
  for(const m of timeMats)m.uniforms.t.value=now/1000;
  const drops=[];const camD=camera.position.distanceTo(tgt);sheetMat.uniforms.fade.value=focusB?0.12:Math.max(0.15,Math.min(1,(camD/SP.L-0.04)/0.3));
  B.forEach((b,i)=>{const o=b.vis.orbit;if(!o)return;if((frameN+i)%12===0||!o.userData.dm)updOrbit(b);if(o.userData.dm){if(!B.includes(o.userData.dm)){o.userData.dm=null;o.visible=false;}else o.position.set(...disp(o.userData.dm));}if(!show.orbits)o.visible=false;});
- for(const b of B){const v=b.vis,P=disp(b),dist=camera.position.distanceTo(V3(P));const k=Math.max(sizeMul,(b.m>0?5:3)*dist/(fpx*b.r));v.g.position.set(...P);v.g.scale.setScalar(b.r*k);b._k=k;
+ for(const b of B){const v=b.vis,P=disp(b),dist=camera.position.distanceTo(V3(P));const k=Math.max(sizeMul,(b.m>0?9:4)*dist/(fpx*b.r));v.g.position.set(...P);v.g.scale.setScalar(b.r*k);b._k=k;
   for(const [o,ax,rate] of v.spins)o.rotation[ax]+=rate*dtR;
   if(!paused&&frameN%2===0){const t=v.trail,a=t.arr;if(t.n<t.N){a.set(P,t.n*3);t.n++;}else{a.copyWithin(0,3);a.set(P,(t.N-1)*3);}t.line.geometry.setDrawRange(0,t.n);t.line.geometry.attributes.position.needsUpdate=true;}
   v.trail.line.visible=show.trails;
@@ -891,12 +903,16 @@ const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).replace('-','⁻').rep
 const sci=x=>{if(!x)return '0';const e=Math.floor(Math.log10(Math.abs(x))),m=x/10**e;return (m.toFixed(2).replace('.',',')+' × 10'+sup(e)).replace('-','−');};
 const nf=(x,d=2)=>{const a=Math.abs(x);return a&&(a>=1e5||a<1e-3)?sci(x):x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');};
 const dBox=$('#defbox'),dR=new THREE.WebGLRenderer({antialias:true});dR.setPixelRatio(Math.min(2,devicePixelRatio||1));dR.outputEncoding=THREE.sRGBEncoding;dBox.prepend(dR.domElement);
-const dS=new THREE.Scene();dS.background=new THREE.Color('#02040a');const dC=new THREE.PerspectiveCamera(45,1,0.005,300);dC.up.set(0,0,1);dC.position.set(6.5,-6.5,4.2);
-dS.add(new THREE.AmbientLight(0x4a5478,0.75));const dLt=new THREE.DirectionalLight(0xffffff,1.3);dLt.position.set(-4,-6,8);dS.add(dLt);
-const dCtl=new THREE.OrbitControls(dC,dR.domElement);dCtl.enableDamping=true;dCtl.dampingFactor=0.08;dCtl.minDistance=0.8;dCtl.maxDistance=20;dCtl.enablePan=false;dCtl.target.set(0,0,-1);dCtl.rotateSpeed=0.7;
+const dS=new THREE.Scene();dS.background=new THREE.Color('#13213f');const dC=new THREE.PerspectiveCamera(45,1,0.005,300);dC.up.set(0,0,1);dC.position.set(6.5,-6.5,4.2);
+dS.add(new THREE.AmbientLight(0x8090c0,0.9));const dLt=new THREE.DirectionalLight(0xffffff,1.3);dLt.position.set(-4,-6,8);dS.add(dLt);
+const dCtl=new THREE.OrbitControls(dC,dR.domElement);dCtl.enableDamping=true;dCtl.dampingFactor=0.08;dCtl.minDistance=0.8;dCtl.maxDistance=17;dCtl.enablePan=false;dCtl.target.set(0,0,-1);dCtl.rotateSpeed=0.7;
 const DSEG=200,dGeo=new THREE.PlaneGeometry(2,2,DSEG,DSEG),dDep=new THREE.BufferAttribute(new Float32Array(dGeo.attributes.position.count),1);dGeo.setAttribute('depth',dDep);
 const dMat=sheetMat.clone();dMat.uniforms.L.value=5;dMat.uniforms.c.value=new THREE.Vector2(0,0);dMat.uniforms.fade.value=1;dMat.uniforms.cont.value=1;
 const dSheet=new THREE.Mesh(dGeo,dMat);dSheet.scale.set(5,5,1);dSheet.frustumCulled=false;dS.add(dSheet);
+/* caixa quadriculada clara em volta do lençol (só as paredes do fundo aparecem: BackSide) */
+{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#2a4278';x.fillRect(0,0,512,512);x.strokeStyle='rgba(170,200,255,.38)';x.lineWidth=2;
+ for(let i=0;i<=10;i++){const p=i*51.2;x.beginPath();x.moveTo(p,0);x.lineTo(p,512);x.moveTo(0,p);x.lineTo(512,p);x.stroke();}x.strokeStyle='rgba(200,220,255,.85)';x.lineWidth=6;x.strokeRect(0,0,512,512);
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;const bx=new THREE.Mesh(new THREE.BoxGeometry(10.4,10.4,7.2),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide}));bx.position.set(0,0,-0.7);dS.add(bx);}
 const dMark=new THREE.Mesh(new THREE.TorusGeometry(1,0.012,6,128),new THREE.MeshBasicMaterial({color:0x5ad1e6,transparent:true,opacity:.85}));dS.add(dMark);
 let dBody=null,dSpin=[];
 function dMakeBody(){if(dBody)dS.remove(dBody);const g=new THREE.Group(),tilt=new THREE.Group();tilt.rotation.x=Math.PI/2+(D.kind==='ringed'?0.45:0.3);g.add(tilt);const k=D.kind;let mesh;dSpin=[];
@@ -911,7 +927,9 @@ const DA=3.6,GU=62.57,GG=9.82;/* GM⊕/R⊕ = 62,57 MJ/kg ; GM⊕/R⊕² = 9,82 
 const dPhi=r=>r>=D.R?-D.M/r:-D.M*(3*D.R*D.R-r*r)/(2*D.R**3);
 const dG=r=>r>=D.R?D.M/(r*r):D.M*r/D.R**3;
 const hF=p=>Math.min(1,Math.log(1+Math.abs(p)/D.p0)/Math.log(1+D.pref/D.p0));
-const dScale=()=>{const st=D.M>3000||D.R>20;Object.assign(D,st?{L:450,p0:50,pref:6e5,sc:'estrelas'}:{L:30,p0:0.05,pref:50,sc:'planetas'});};
+const dScale=fit=>{const st=D.M>3000||D.R>20,sc=st?'estrelas':'planetas';if(sc!==D.sc)fit=true;Object.assign(D,st?{p0:50,pref:6e5,sc}:{p0:0.05,pref:50,sc});
+ /* lado do lençol: 3,2 raios (mín. 6 R⊕) ao escolher um astro; ao mexer no raio só cresce se o astro não couber */
+ if(fit||!D.L)D.L=Math.max(6,3.2*D.R);else if(D.R>D.L/2.2)D.L=3.2*D.R;};
 $('#fx-def').innerHTML=[['d-vol','Integral: volume da esfera','V = ∫₀<sup>R</sup> 4πr² dr = 4/3 π R³'],['d-rho','Densidade','ρ = M / V'],
  ['d-phi','Função potencial (2 regras)','Φ(r) = −GM(3R² − r²)/(2R³) se r &lt; R; −GM/r se r ≥ R'],['d-g','Gradiente na superfície (gravidade)','g = |∇Φ(R)| = GM / R²'],
  ['d-esc','Velocidade de escape','v<sub>esc</sub> = √(2GM / R)'],['d-phiR','Potencial na superfície','Φ(R) = −GM / R'],['d-phi0','Fundo do poço (limite r → 0)','lim<sub>r→0</sub> Φ(r) = −3GM / (2R)'],
@@ -923,13 +941,20 @@ function dPreset(i){const p=DP[i];Object.assign(D,{name:p[0],M:p[1],R:p[2],kind:
 document.querySelectorAll('#d-objs .obj').forEach(b=>b.addEventListener('click',()=>dPreset(+b.dataset.i)));
 const dCustom=()=>{if(!D.name.startsWith('Personalizado'))D.name='Personalizado (base: '+D.name+')';document.querySelectorAll('#d-objs .obj').forEach(b=>b.setAttribute('aria-pressed',false));dUpdate(false);};
 $('#d-m').addEventListener('input',e=>{D.M=10**+e.target.value;dCustom();});$('#d-r').addEventListener('input',e=>{D.R=10**+e.target.value;dCustom();});
+function dNum(inp,hint,lo,hi,key,slider){const v=parseFloat(String(inp.value).replace(/\s|\.(?=\d{3}(\D|$))/g,'').replace(',','.'));const ok=isFinite(v)&&v>=lo&&v<=hi;inp.classList.toggle('bad',!ok);$(hint).classList.toggle('bad',!ok);
+ if(!ok){$(hint).textContent=(key==='M'?'Massa':'Raio')+' fora do intervalo: use de '+nf(lo,lo<1?2:0)+' a '+nf(hi,0)+(key==='M'?' M⊕.':' R⊕.');return;}
+ $(hint).textContent=key==='M'?'Permitido: de 0,01 a 1.000.000 massas da Terra (Lua ≈ 0,0123 · Sol ≈ 333.000)':'Permitido: de 0,1 a 125 raios da Terra (Lua ≈ 0,27 · Sol ≈ 109)';
+ D[key]=v;$(slider).value=Math.log10(v);dCustom();}
+$('#d-mn').addEventListener('input',e=>dNum(e.target,'#d-mh',0.01,1e6,'M','#d-m'));$('#d-rn').addEventListener('input',e=>dNum(e.target,'#d-rh',0.1,125,'R','#d-r'));
+$('#d-mn').addEventListener('change',e=>{if(e.target.classList.contains('bad'))return;});
 $('#d-lv').addEventListener('click',e=>{D.lv=!D.lv;e.currentTarget.setAttribute('aria-pressed',D.lv);dMat.uniforms.cont.value=D.lv?1:0;});
-function dUpdate(newView){const oldL=D.L;dScale();if(oldL!==D.L)newView=true;const k=D.L/5,p=dGeo.attributes.position,d=dDep.array;
+function dUpdate(newView){const oldL=D.L;dScale(newView);if(oldL!==D.L)newView=true;const k=D.L/5,p=dGeo.attributes.position,d=dDep.array;
  for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getY(i))*D.L;const f=hF(dPhi(r));d[i]=f;p.setZ(i,-DA*f);}
  p.needsUpdate=true;dDep.needsUpdate=true;dGeo.computeBoundingSphere();
  const Rd=D.R/k,z0=-DA*hF(dPhi(0));dBody.scale.setScalar(Rd);dBody.position.set(0,0,z0+Rd);dMark.scale.setScalar(Rd);dMark.position.set(0,0,-DA*hF(dPhi(D.R))+0.005);
- dCtl.minDistance=Math.max(0.35,Rd*2.4);if(newView){dCtl.target.set(0,0,z0*0.6);const dir=dC.position.clone().sub(dCtl.target).normalize();if(dir.z<0.3){dir.z=0.45;dir.normalize();}dC.position.copy(dCtl.target).addScaledVector(dir,Math.max(2.6,Math.min(11,Rd*16)));}
+ dCtl.minDistance=Math.max(0.35,Rd*2.4);if(newView){dCtl.target.set(0,0,z0*0.6);const dir=dC.position.clone().sub(dCtl.target).normalize();if(dir.z<0.3){dir.z=0.45;dir.normalize();}dC.position.copy(dCtl.target).addScaledVector(dir,12.5);}
  const Mkg=D.M*5.972e24,Rm=D.R*6.371e6,Vm3=4/3*Math.PI*Rm**3,rho=Mkg/Vm3/1000,g=6.674e-11*Mkg/Rm**2,ve=Math.sqrt(2*6.674e-11*Mkg/Rm)/1000,phR=-GU*D.M/D.R;
+ if(document.activeElement!==$('#d-mn')){$('#d-mn').value=(+D.M.toPrecision(4)).toLocaleString('pt-BR',{maximumFractionDigits:4});$('#d-mn').classList.remove('bad');}if(document.activeElement!==$('#d-rn')){$('#d-rn').value=(+D.R.toPrecision(4)).toLocaleString('pt-BR',{maximumFractionDigits:4});$('#d-rn').classList.remove('bad');}
  $('#d-m-v').textContent=nf(D.M,D.M<1?4:2)+' M⊕ = '+sci(Mkg)+' kg';$('#d-r-v').textContent=nf(D.R,D.R<1?3:2)+' R⊕ = '+nf(D.R*6371,0)+' km';
  $('#d-hud').textContent=D.name+' · escala de '+D.sc+': lençol de lado '+nf(2*D.L,0)+' R⊕';
  setFx('d-vol',nf(D.R**3,D.R<1?4:2)+' V⊕','= 4/3 · π · ('+nf(D.R*6371,0)+' km)³ = '+sci(Vm3/1e9)+' km³');
