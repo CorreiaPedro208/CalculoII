@@ -37,6 +37,7 @@ O modelo é o potencial V(x, y, z) = −Σ mⱼ / √(r² + ε²).
 - **Gradiente e derivada direcional**: as setas −∇V e D_û V ao longo da velocidade.
 - **Máximos e mínimos**: os pontos de Lagrange L1–L5, achados por Newton e classificados pelo teste da 2ª derivada.
 - **Multiplicadores de Lagrange**: os pontos de maré na superfície do planeta, onde ∇V = λ∇g.
+- **Integrais**: integral de linha do trabalho W = ∫ F · dr ao vivo (comparada com ΔK), integral tripla da massa em coordenadas esféricas, integral imprópria do trabalho de escape e energia de ligação U = −3GM²/(5R), todas por Simpson ou trapézio e conferidas com a fórmula fechada.
 - **Extras**:
   - integração de Verlet e conservação de energia;
   - a órbita kepleriana osculadora, r(θ) = p/(1 + e·cos θ).
