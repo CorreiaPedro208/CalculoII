@@ -20,6 +20,11 @@ Depois abra http://localhost:8080 no Chrome. Também dá para abrir o `index.htm
 | `servidor.js` | Servidor local simples (Node, sem dependências) na porta 8080 |
 | `roteiro-seminario.md` | Roteiro do seminário de 15 a 20 min, com tempos, demonstração e perguntas prováveis |
 
+## Abas do estúdio
+
+- **Sistema em 3D**: simulação de N corpos. Clique num astro para vê-lo de perto; o cartão de dados pode ser recolhido (tecla I) ou fechado. O zoom é limitado ao tamanho do sistema.
+- **Deformação do plano por astro**: um astro por vez sobre o lençol do potencial. Você escolhe massa e raio (volume), e vê ao lado densidade, gravidade, escape, potencial, continuidade e derivabilidade em r = R, sempre como fórmula ⟶ resultado.
+
 ## Tópicos de Cálculo II no site
 
 O modelo é o potencial V(x, y, z) = −Σ mⱼ / √(r² + ε²).
