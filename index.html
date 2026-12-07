@@ -75,6 +75,7 @@ label.rng .lh{display:flex;justify-content:space-between;gap:8px}
 .navlinks{display:flex;gap:24px;margin-left:auto;font-size:13px;font-weight:500}
 .navlinks a[aria-current]{color:var(--hi)}
 .hsel{display:flex;gap:6px;margin-left:12px}
+#preset{max-width:210px;text-overflow:ellipsis}
 .pane{position:absolute;inset:0}
 .fig{position:relative}
 #scenebox,#defbox{position:absolute;inset:0;overflow:hidden;background:#050507}
@@ -83,10 +84,10 @@ label.rng .lh{display:flex;justify-content:space-between;gap:8px}
 #scenebox.arm canvas{cursor:crosshair}
 .vign{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(3,3,5,.72) 100%)}
 .lay{position:absolute;z-index:3}
-.side-l{top:84px;left:16px;bottom:16px;width:264px;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
-.side-r{top:84px;right:16px;bottom:16px;width:344px;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.side-l{top:var(--top,84px);left:16px;bottom:16px;width:264px;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.side-r{top:var(--top,84px);right:16px;bottom:16px;width:344px;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
 .side-l>*,.side-r>*{flex:none}
-.mid{top:84px;left:296px;right:376px;bottom:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.mid{top:var(--top,84px);left:296px;right:376px;bottom:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
 .mid>*,.midbot>*{pointer-events:auto}
 .midbot{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 .pill{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:8px;font-size:12.5px;color:var(--mute)}
@@ -1116,6 +1117,7 @@ function dResize(){const r=dBox.getBoundingClientRect();if(!r.width)return;dR.se
 new ResizeObserver(dResize).observe(dBox);
 let dLast=performance.now();function dFrame(){requestAnimationFrame(dFrame);if($('#pane-def').hidden)return;const now=performance.now(),dt=Math.min(0.05,(now-dLast)/1000);dLast=now;for(const [o,w] of dSpin)o.rotation.y+=w*dt;for(const m of timeMats)m.uniforms.t.value=now/1000;dCtl.update();dR.render(dS,dC);}
 $('#contas').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#estudio').classList.toggle('nodet',!on);});
+{const hd=document.querySelector('#estudio>header'),fit=()=>{if(innerWidth>980)$('#estudio').style.setProperty('--top',(hd.offsetHeight+28)+'px');};new ResizeObserver(fit).observe(hd);addEventListener('resize',fit);fit();}
 function setTab(def){$('#simsel').hidden=def;$('#pane-sim').hidden=def;$('#pane-def').hidden=!def;$('#tab-sim').setAttribute('aria-selected',!def);$('#tab-def').setAttribute('aria-selected',def);if(def){dResize();}else resize();}
 $('#tab-sim').addEventListener('click',()=>setTab(false));$('#tab-def').addEventListener('click',()=>setTab(true));
 dPreset(4);dFrame();
