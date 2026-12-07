@@ -99,6 +99,13 @@ input[type=range]{accent-color:var(--gold);width:104px;height:26px}
 .hint{position:absolute;left:10px;bottom:62px;z-index:3;font-size:13px;color:var(--ink);background:rgba(4,6,13,.82);padding:5px 10px;border-radius:8px;pointer-events:none;max-width:calc(100% - 20px);transition:opacity .4s}
 #labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;font-size:12.5px;white-space:nowrap;padding:1px 7px;border-radius:99px;background:rgba(4,6,13,.66);color:#dbe2f4;transform-origin:0 50%}
+#scenebox.arcade{border-color:#6a2bb0;box-shadow:0 0 0 1px rgba(255,80,220,.18),0 0 32px rgba(140,60,255,.18)}
+#scenebox.arcade .lbl{background:rgba(34,10,70,.78);border:1px solid rgba(255,110,230,.55);color:#ffeafd;font-weight:600;letter-spacing:.02em;box-shadow:0 0 10px rgba(255,80,220,.25)}
+#scenebox.arcade .lbl.sel{background:#3ff0ff;color:#14002a;border-color:#3ff0ff}
+#scenebox.arcade .lbl.lp{background:none;border:0;box-shadow:none}
+#scenebox.arcade .over button,#scenebox.arcade .over select,#scenebox.arcade #qbar{background:rgba(30,8,62,.82);border-color:rgba(255,110,230,.45)}
+#scenebox.arcade #qbar button[aria-pressed=true],#scenebox.arcade .over button[aria-pressed=true]{background:#ff5fd8;color:#1a0024}
+#scenebox.arcade #card{background:rgba(22,6,48,.9);border-color:rgba(255,110,230,.45)}
 .lbl.sel{color:#04121a;background:var(--cyan);font-weight:600}
 .lbl.lp{background:none;font-weight:600;padding:0}
 #tip{position:absolute;z-index:4;pointer-events:none;font-size:13px;background:rgba(4,6,13,.92);border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:none;white-space:nowrap}
@@ -178,7 +185,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
      <option value="buraco">Buraco negro e disco de asteroides</option>
      <option value="troianos">Troianos nos pontos de Lagrange</option>
      <option value="vazio">Construa o seu (uma estrela)</option>
-    </select><span class="hud" id="hud"></span></div>
+    </select><select id="vis" aria-label="Estilo visual"><option value="real">Visual: realista (poço fundo)</option><option value="arcade">Visual: arcade (poço suave)</option></select><span class="hud" id="hud"></span></div>
    <div class="over tr">
     <button id="play" aria-pressed="false">Pausar</button>
     <button id="reset">Recomeçar</button>
@@ -422,7 +429,7 @@ const CAT={
  sonda:{g:'Pequenos corpos',name:'Sonda',m:0,r:0.012,col:'#5ad1e6',kind:'probe'}
 };
 const EPS=0.004,EPS2=EPS*EPS,DT=0.002;
-let B=[],uid=0,sel=null,armed=null,simT=0,E0=0,logLines=[],paused=false,sizeMul=2.8,followB=null,fly=null,focusB=null;
+let B=[],uid=0,sel=null,armed=null,simT=0,E0=0,logLines=[],paused=false,arcade=false,sizeMul=2.8,followB=null,fly=null,focusB=null;
 const show={sheet:true,sit:true,levels:true,orbits:true,trails:false,forces:true,lpts:true,tan:true,names:true};
 const YEAR=2*Math.PI*Math.sqrt(1.2**3/1.015);/* 1 ano = período da Terra simulada */
 const TIME=[-200,-100,-50,-20,-5,-1,0,1,5,20,50,100,200];/* dias por segundo */
@@ -447,7 +454,7 @@ const DESC={star:'Estrela: gera energia por fusão nuclear e domina o poço grav
 const box=$('#scenebox');const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.outputEncoding=THREE.sRGBEncoding;box.prepend(renderer.domElement);$('#loading').remove();
 const cvs=renderer.domElement;const scene=new THREE.Scene();scene.background=new THREE.Color('#02040a');
 const camera=new THREE.PerspectiveCamera(50,1,0.002,4000);camera.up.set(0,0,1);camera.position.set(6,-6,4);
-scene.add(new THREE.AmbientLight(0x2a3350,0.55));
+const amb=new THREE.AmbientLight(0x2a3350,0.55);scene.add(amb);
 const lights=[0,1,2].map(()=>{const l=new THREE.PointLight(0xffffff,0,0,0);scene.add(l);return l;});
 const timeMats=[];
 
@@ -537,13 +544,14 @@ function makeVisual(b){const g=new THREE.Group();scene.add(g);const tilt=new THR
   if(k==='ringed'){const r=new THREE.Mesh(new THREE.RingGeometry(1.3,2.4,128,2),ringMat());r.rotation.x=Math.PI/2;tilt.add(r);}
   if(k==='lava')g.add(glow('#ff5a2a',3.2,0.5));}
  mesh.userData.b=b;tilt.add(mesh);v.mesh=mesh;
+ if(k!=='rock'){v.halo=glow(k==='bh'?'#ff9d4a':b.col,k==='star'||k==='pulsar'?3:3.4,k==='star'?0.35:0.6);v.halo.visible=arcade;g.add(v.halo);}
  const N=b.m>0?1200:220,tp=new Float32Array(N*3),tc=new Float32Array(N*3),c=new THREE.Color(b.kind==='bh'?'#ff9d4a':b.col);
  for(let i=0;i<N;i++){const a=Math.pow(i/N,1.6)*(b.m>0?0.8:0.4);tc.set([c.r*a,c.g*a,c.b*a],i*3);}
  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(tp,3));tg.setAttribute('color',new THREE.BufferAttribute(tc,3));tg.setDrawRange(0,0);
  const trail=new THREE.Line(tg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));trail.frustumCulled=false;scene.add(trail);v.trail={line:trail,N,n:0,arr:tp};
  const lb=document.createElement('div');lb.className='lbl';lb.textContent=b.name;$('#labels').append(lb);v.label=lb;
  if(b.m>0||b.kind==='comet'||b.kind==='probe'){const og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.BufferAttribute(new Float32Array(ORB_N*3),3));
-  const ol=new THREE.LineLoop(og,new THREE.LineBasicMaterial({color:new THREE.Color(b.kind==='bh'?'#ff9d4a':b.col),transparent:true,opacity:.45,depthWrite:false}));ol.frustumCulled=false;ol.visible=false;scene.add(ol);v.orbit=ol;}
+  const ol=new THREE.LineLoop(og,new THREE.LineBasicMaterial({color:new THREE.Color(b.kind==='bh'?'#ff9d4a':b.col),transparent:true,opacity:arcade?.9:.45,depthWrite:false}));ol.frustumCulled=false;ol.visible=false;scene.add(ol);v.orbit=ol;}
  return v;}
 const ORB_N=256;
 /* órbita kepleriana osculadora em torno do corpo dominante: cônica r(θ) = p/(1 + e·cos θ) */
@@ -640,21 +648,25 @@ function pairInfo(){const ms=B.filter(b=>b.m>0).sort((a,b)=>b.m-a.m);if(ms.lengt
 
 /* ---------- gravity sheet ---------- */
 const SEG=140;const sheetGeo=new THREE.PlaneGeometry(2,2,SEG,SEG);const depthAttr=new THREE.BufferAttribute(new Float32Array(sheetGeo.attributes.position.count),1);sheetGeo.setAttribute('depth',depthAttr);
-const sheetMat=new THREE.ShaderMaterial({uniforms:{L:{value:3},c:{value:new THREE.Vector2()},cont:{value:1},fade:{value:1}},extensions:{derivatives:true},
+const sheetMat=new THREE.ShaderMaterial({uniforms:{L:{value:3},c:{value:new THREE.Vector2()},cont:{value:1},fade:{value:1},style:{value:0}},extensions:{derivatives:true},
  vertexShader:`attribute float depth;varying float vD;varying vec2 vW;uniform float L;uniform vec2 c;void main(){vD=depth;vW=position.xy*L+c;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
- fragmentShader:`uniform float L;uniform vec2 c;uniform float cont;uniform float fade;varying float vD;varying vec2 vW;
+ fragmentShader:`uniform float L;uniform vec2 c;uniform float cont;uniform float fade;uniform float style;varying float vD;varying vec2 vW;
  void main(){vec3 col=mix(vec3(.10,.20,.60),vec3(.14,.62,.90),smoothstep(0.,.3,vD));col=mix(col,vec3(.98,.70,.26),smoothstep(.3,.66,vD));col=mix(col,vec3(1.,.95,.86),smoothstep(.66,1.,vD));
  float s=L/26.;vec2 q=vW/s;vec2 gg=abs(fract(q-.5)-.5)/fwidth(q);float line=1.-min(min(gg.x,gg.y),1.);
  float d=vD*12.;float cl=abs(fract(d-.5)-.5)/fwidth(d);float cline=(1.-min(cl,1.))*cont*step(.04,vD);
  vec2 e=abs(vW-c)/L;float edge=1.-smoothstep(.68,1.,max(e.x,e.y));
- vec3 o=col*(.22+1.15*line)+vec3(1.,.8,.38)*cline*1.2;float a=(.07+.62*line+.32*vD+.85*cline)*edge*fade;gl_FragColor=vec4(o,clamp(a,0.,1.));}`,
+ vec3 o=col*(.22+1.15*line)+vec3(1.,.8,.38)*cline*1.2;float a=(.07+.62*line+.32*vD+.85*cline)*edge*fade;
+ if(style>.5){float r=length(vW-c)/L;vec3 base=mix(vec3(.16,.04,.32),vec3(.05,.02,.14),smoothstep(0.,1.,r));base=mix(base,vec3(.75,.15,.65),smoothstep(.05,.9,vD)*.6);
+  vec3 lc=mix(vec3(.25,.95,1.),vec3(1.,.38,.88),smoothstep(.0,.55,vD));float glowL=1.-min(min(gg.x,gg.y)*.35,1.);
+  o=base*.9+lc*(line*1.25+glowL*.25)+vec3(1.,.92,.55)*cline*.9;a=(.30+.55*line+.18*glowL+.6*cline)*edge*fade;}
+ gl_FragColor=vec4(o,clamp(a,0.,1.));}`,
  transparent:true,depthWrite:false,side:THREE.DoubleSide});
 const sheet=new THREE.Mesh(sheetGeo,sheetMat);sheet.frustumCulled=false;sheet.renderOrder=-1;scene.add(sheet);
 const SP={c:[0,0],L:3,A:1.3,V0:0.3,K:4,snap:true};
 function sheetParams(){const ms=B.filter(b=>b.m>0);let M=0,c=[0,0];for(const b of ms){M+=b.m;c[0]+=b.m*b.p[0];c[1]+=b.m*b.p[1];}if(M){c[0]/=M;c[1]/=M;}
  let ex=0;for(const b of ms){const d=Math.hypot(b.p[0]-c[0],b.p[1]-c[1]);if(d<14)ex=Math.max(ex,d);}const Lt=Math.max(1.8,Math.min(14,ex*1.3+0.7));
  const k=SP.snap?1:0.03;SP.L+=(Lt-SP.L)*k;SP.c[0]+=(c[0]-SP.c[0])*(SP.snap?1:0.05);SP.c[1]+=(c[1]-SP.c[1])*(SP.snap?1:0.05);SP.snap=false;
- SP.M=M||1;SP.A=0.42*SP.L;SP.V0=0.9*SP.M/SP.L;SP.K=Math.log(1+(SP.M/0.05)/SP.V0);}
+ SP.M=M||1;SP.A=(arcade?0.075:0.42)*SP.L;SP.V0=0.9*SP.M/SP.L;SP.K=Math.log(1+(SP.M/0.05)/SP.V0);}
 const depthF=V=>Math.min(1,Math.log(1+Math.max(0,-V)/SP.V0)/SP.K);
 const hAt=(x,y)=>-SP.A*depthF(potAt([x,y,0],null,0.05));
 function updateSheet(){const p=sheetGeo.attributes.position,d=depthAttr.array;for(let i=0;i<p.count;i++){const x=SP.c[0]+p.getX(i)*SP.L,y=SP.c[1]+p.getY(i)*SP.L;const f=depthF(potAt([x,y,0],null,0.05));d[i]=f;p.setZ(i,-SP.A*f);}
@@ -893,6 +905,11 @@ addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&focusB&&e.target==
 function loadPreset(k){focusB=null;$('#card').style.display='none';controls.autoRotate=false;controls.minDistance=0.01;for(const b of [...B])dropVisual(b);B=[];uid=0;simT=0;seed=11;sel=null;armed=null;followB=null;fly=null;logLines=[];$('#log').innerHTML='';SP.snap=true;
  const s=PRESETS[k]();sel=s;accAll();E0=energy().E;fillSel();syncArm();}
 $('#preset').addEventListener('change',e=>loadPreset(e.target.value));
+const bgReal=new THREE.Color('#02040a'),bgArc=(()=>{const c=document.createElement('canvas');c.width=8;c.height=512;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);
+ g.addColorStop(0,'#05021a');g.addColorStop(.45,'#1d0a45');g.addColorStop(.62,'#4a1460');g.addColorStop(.7,'#2a0c4f');g.addColorStop(1,'#07031a');x.fillStyle=g;x.fillRect(0,0,8,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
+function setVis(on){arcade=on;box.classList.toggle('arcade',on);scene.background=on?bgArc:bgReal;sheetMat.uniforms.style.value=on?1:0;amb.intensity=on?1.15:0.55;amb.color.set(on?0x7a6ab8:0x2a3350);
+ for(const b of B){const v=b.vis;if(v.halo)v.halo.visible=on;if(v.orbit)v.orbit.material.opacity=on?.9:.45;v.trail.n=0;}SP.snap=true;$('#vis').value=on?'arcade':'real';}
+$('#vis').addEventListener('change',e=>setVis(e.target.value==='arcade'));
 function resize(){const r=box.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();}
 const roScene=new ResizeObserver(resize);roScene.observe(box);
 /* ---------- aba: deformação do plano por astro ---------- */
