@@ -33,8 +33,8 @@ Seja r = √(x² + y² + z²).
 **O que cada aba mostra no 3D**
 
 - **A**: o lençol é o gráfico de V no plano z = 0; as curvas douradas são curvas de nível (V constante).
-- **B**: três setas saindo de P, uma por parcial (vermelha ∂V/∂x, verde ∂V/∂y, ciano ∂V/∂z).
-- **C**: ∇V (dourada) e g = −∇V (azul-clara). As três parciais, ponta com ponta, formam o gradiente. As setas brancas em volta do astro mostram g em vários pontos.
+- **B**: três setas saindo de P, uma por parcial (coral ∂V/∂x, verde ∂V/∂y, branca ∂V/∂z).
+- **C**: ∇V (dourada) e g = −∇V (azul). As três parciais, ponta com ponta, formam o gradiente. As setas azuis em volta do astro mostram g em vários pontos.
 
 ## Como executar
 

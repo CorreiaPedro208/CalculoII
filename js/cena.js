@@ -26,7 +26,7 @@ window.Cena = (function () {
   const ov = {};
   const campoSetas = [];
 
-  const cor = { grad: 0xf2c14e, g: 0x9ec8ff, x: 0xff6b4a, y: 0x7ee08a, z: 0x5ad1e6 };
+  const cor = { grad: 0xe9c46a, g: 0x9cc3e6, x: 0xf2a7a0, y: 0x4ade80, z: 0xfafafa };
 
   /* ---------- lençol ---------- */
   function criarLencol() {
@@ -40,11 +40,13 @@ window.Cena = (function () {
       vertexShader: `attribute float depth;varying float vD;varying vec2 vW;void main(){vD=depth;vW=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
       fragmentShader: `uniform float L;uniform float zRef;uniform float cstep;uniform float cont;uniform float fade;varying float vD;varying vec2 vW;
  void main(){float f=clamp(vD/zRef,0.,1.);
- vec3 col=mix(vec3(.10,.20,.60),vec3(.14,.62,.90),smoothstep(0.,.3,f));col=mix(col,vec3(.98,.70,.26),smoothstep(.3,.66,f));col=mix(col,vec3(1.,.95,.86),smoothstep(.66,1.,f));
  float s=L/26.;vec2 q=vW/s;vec2 gg=abs(fract(q-.5)-.5)/fwidth(q);float line=1.-min(min(gg.x,gg.y),1.);
  float d=vD/cstep;float cl=abs(fract(d-.5)-.5)/fwidth(d);float cline=(1.-min(cl,1.))*cont*step(.02,vD);
  vec2 e=abs(vW)/L;float edge=1.-smoothstep(.68,1.,max(e.x,e.y));
- vec3 o=col*(.22+1.15*line)+vec3(1.,.8,.38)*cline*1.2;float a=(.07+.62*line+.32*f+.85*cline)*edge*fade;
+ float r=length(vW)/L;float fr=1.-smoothstep(.1,1.,r);fr*=fr;
+ vec3 lc=vec3(.82,.84,.92);
+ vec3 o=lc*(.35+.65*line)+vec3(.62,.67,.86)*f*.4+vec3(.96,.96,1.)*cline*.7;
+ float a=(.02+line*(.08+.5*fr)+.12*f*fr+.5*cline)*edge*fade;
  gl_FragColor=vec4(o,clamp(a,0.,1.));}`,
       transparent: true, depthWrite: false, side: THREE.DoubleSide
     });
@@ -129,7 +131,7 @@ window.Cena = (function () {
     ov.guia = linha2(0xffffff, 0.55);
     ov.gradV = seta(cor.grad); ov.g = seta(cor.g);
     ov.cx = seta(cor.x); ov.cy = seta(cor.y); ov.cz = seta(cor.z);
-    for (let k = 0; k < 4; k++) for (let j = 0; j < 12; j++) campoSetas.push(seta(0xcfe0ff));
+    for (let k = 0; k < 4; k++) for (let j = 0; j < 12; j++) campoSetas.push(seta(0x9cc3e6));
   }
 
   const lenSeta = g => Lh * 0.17 * Math.sqrt(Math.max(g, 1e-12) / gS);

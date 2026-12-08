@@ -5,7 +5,7 @@ Antes: `node servidor.js` → http://localhost:8080, em tela cheia (F11), com a 
 ## 1. Contextualização do fenômeno (0:00–3:00)
 - A gravidade da Terra puxa tudo para o centro, e a força diminui com a distância.
 - Em vez de falar em força, podemos falar em **energia potencial por quilograma**, V. Imagine um lençol esticado: um astro faz um **poço**, e quanto mais massa, mais fundo.
-- Mostre a tela: o poço, as curvas douradas e as setas brancas. Troque Terra → Lua → Marte (config 01) e mexa na massa para ver o poço mudar.
+- Mostre a tela: o poço, as curvas de nível brancas e as setas azuis do campo. Troque Terra → Lua → Marte (config 01) e mexa na massa para ver o poço mudar.
 
 ## 2. A função de várias variáveis (3:00–8:00) — aba A
 - V(x, y, z) = −GM / √(x²+y²+z²): três entradas (x, y, z), uma saída (um número em J/kg).
@@ -17,7 +17,7 @@ Antes: `node servidor.js` → http://localhost:8080, em tela cheia (F11), com a 
 ## 3. Derivadas parciais (8:00–12:00) — aba B
 - Pergunta: se eu mexer **só no x** (y e z fixos), quanto V muda? É ∂V/∂x.
 - Regra da cadeia: V = −GM(x²+y²+z²)^(−1/2) ⇒ ∂V/∂x = GM·x/r³; do mesmo modo para y e z.
-- Mostre os três valores no ponto P e a lista "V aumenta / diminui se x crescer". No 3D, as setas vermelha, verde e ciano são as três parciais.
+- Mostre os três valores no ponto P e a lista "V aumenta / diminui se x crescer". No 3D, as setas coral, verde e branca são as três parciais.
 - Mude o **z**: com z = 0 a parcial em z vale 0 (só neste plano); com z ≠ 0 ela passa a ter valor. A fórmula geral não muda.
 
 ## 4. Vetor gradiente e o campo gravitacional (12:00–16:00) — aba C

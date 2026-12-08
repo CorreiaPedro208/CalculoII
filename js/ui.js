@@ -21,7 +21,7 @@
     return x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
   }
   const num = s => parseFloat(String(s).replace(/\s/g, '').replace(',', '.'));
-  const fx = (tit, form, val, res) => `<div class="fx"><span class="xt">${tit}</span><div class="lin"><span class="xf">${form}</span><span class="xa">⟶</span><span class="xr">${res}</span></div><span class="xs">${val || ''}</span></div>`;
+  const fx = (tit, form, val, res) => `<div class="fx"><span class="xt">${tit}</span><span class="xr">${res}</span><span class="xf">${form}</span><span class="xs">${val || ''}</span></div>`;
   const fr = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
   const rad = x => `<span class="rad">${x}</span>`;
 
@@ -132,7 +132,7 @@
       return `<p class="expl">A derivada parcial é a taxa de variação de V quando <b>só uma coordenada muda</b>, e as outras ficam constantes. Escrevendo V = −GM·(x²+y²+z²)<sup>−1/2</sup>, a regra da cadeia dá ∂V/∂x = GM·x/r³ (e do mesmo modo para y e z), com r = √(x²+y²+z²).</p>` +
         linhas +
         `<ul class="lista">${itens}</ul>` +
-        `<p class="nota dest">${zNota} Unidade: (J/kg) por metro = m/s². <b>No 3D:</b> as setas vermelha (x), verde (y) e ciano (z) saem de P e mostram as três parciais.</p>`;
+        `<p class="nota dest">${zNota} Unidade: (J/kg) por metro = m/s². <b>No 3D:</b> as setas coral (x), verde (y) e branca (z) saem de P e mostram as três parciais.</p>`;
     },
     gradiente(c) {
       const { grad, gm, P, r } = c, g = grad.map(v => -v), u = P.map(v => v / r);
@@ -143,7 +143,7 @@
         fx('Intensidade', `|g| = √(g<sub>x</sub>² + g<sub>y</sub>² + g<sub>z</sub>²) = ${fr('GM', 'r²')}`, `= ${sci(c.mu)} / (${sci(r)})² = ${nf(Fisica.intensidade(est.M, r), 3)} m/s²`, nf(gm, 3) + ' m/s²') +
         fx('Direção: para o centro', `g = −${fr('GM', 'r²')}·r̂, com r̂ = P / r`, `r̂ = (${nf(u[0], 3)}, ${nf(u[1], 3)}, ${nf(u[2], 3)}) · ângulo entre g e a direção ao centro:`, nf(ang, 1) + '°') +
         `<p class="nota dest"><b>Por que g aponta para o centro?</b> ∇V = (GM/r³)·(x, y, z) é um número <b>positivo</b> vezes o vetor posição: aponta para <b>fora</b> (para onde V mais cresce). O sinal de menos em g = −∇V inverte tudo: g aponta para <b>dentro</b>, e |g| = GM/r² cai com o quadrado da distância.</p>` +
-        `<p class="nota"><b>No 3D:</b> a seta dourada é ∇V e a azul-clara é g = −∇V. As três setas coloridas, ponta com ponta, são as parciais somando o gradiente. As setas brancas ao redor do astro mostram g em vários pontos; clique no lençol ou mude x, y, z para ver tudo se atualizar.</p>`;
+        `<p class="nota"><b>No 3D:</b> a seta dourada é ∇V e a azul é g = −∇V. As três setas coloridas, ponta com ponta, são as parciais somando o gradiente. As setas azuis ao redor do astro mostram g em vários pontos; clique no lençol ou mude x, y, z para ver tudo se atualizar.</p>`;
     }
   };
 
@@ -178,6 +178,12 @@
     Cena.setPonto(pt.x, pt.y, pt.z); Cena.setConceito(conceito);
     sincronizarConfig(); sincronizarPonto(); legenda(); renderLab();
   }
+
+  /* painéis recolhíveis: botões do cabeçalho e teclas [ e ] */
+  for (const [btn, cls] of [['#tg-l', 'hide-l'], ['#tg-r', 'hide-r']]) {
+    $(btn).addEventListener('click', e => { const aberto = e.currentTarget.getAttribute('aria-pressed') === 'true'; e.currentTarget.setAttribute('aria-pressed', !aberto); $('#app').classList.toggle(cls, aberto); });
+  }
+  addEventListener('keydown', e => { if (e.target !== document.body) return; if (e.key === '[') $('#tg-l').click(); else if (e.key === ']') $('#tg-r').click(); });
 
   Cena.init($('#caixa3d'));
   aplicar(true);
