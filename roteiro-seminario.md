@@ -57,6 +57,7 @@ O trabalho usa três conceitos de Cálculo II, um para cada seção do painel da
 4. Arrastar **Júpiter** para perto da Terra: o gradiente na Terra muda na hora (seções B e C) e as órbitas se bagunçam.
 5. Catálogo → **Buraco negro**, clicar na cena: o poço fica muito mais fundo e as setas apontam para ele.
 6. Trocar o visual para **Poço profundo** para mostrar a profundidade real do poço.
+7. Abrir a aba **Laboratório de um astro**: com a Terra isolada, clicar num ponto do lençol e mostrar V, ∂V/∂x, ∂V/∂y, ∂V/∂z e g = −∇V em unidades SI; mudar a massa e ver o poço afundar.
 
 ## 6. Conclusão (18:30–20:00)
 
