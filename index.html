@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Poços Gravitacionais</title>
-<meta name="claude:search" content="Simulador 3D em WebGL do Sistema Solar e de outros astros para um projeto de Cálculo de Várias Variáveis. O usuário escolhe estrelas, planetas, luas, buracos negros, pulsares, cometas e sondas, arrasta-os pelo espaço, aproxima a câmera até a superfície e vê todos interagirem pela gravidade sobre um lençol que se deforma em poços. O painel mostra ao vivo a função de três variáveis, as derivadas parciais e o vetor gradiente. Visual de planetário noturno, em português, no estilo de um explorador do sistema solar ou simulador de N corpos.">
+<meta name="claude:search" content="Simulador 3D em WebGL do Sistema Solar para um projeto de Cálculo de Várias Variáveis. O lençol mostra o potencial gravitacional V(x, y, z); clicando num ponto, o painel faz a conta em 3 passos (função, derivadas parciais e gradiente) e desenha as setas na cena. Em português.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -122,11 +122,6 @@ label.rng .lh{display:flex;justify-content:space-between;gap:8px}
 .dsep{width:1px;align-self:stretch;background:var(--line)}
 .dock label.rng{color:var(--mute2);font-size:12px;gap:4px}
 .dock-layers{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px 7px;border-top:1px solid rgba(255,255,255,.07)}
-#qbar{display:flex;gap:2px;max-width:100%;overflow-x:auto;padding:4px;border-radius:12px;scrollbar-width:none}
-#qbar button{min-height:30px;font-size:12.5px;padding:0 10px;display:flex;align-items:center;gap:6px;white-space:nowrap;background:transparent;border-color:transparent;color:var(--mute);flex:none;border-radius:7px}
-#qbar button:hover{background:rgba(255,255,255,.06);color:var(--hi)}
-#qbar button[aria-pressed=true]{background:#F4F4F5;color:#0A0A0B}
-#qbar i{width:10px;height:10px;border-radius:50%;flex:none}
 .hint{font-size:12.5px;color:var(--ink);background:rgba(10,10,13,.7);border:1px solid var(--line);padding:5px 10px;border-radius:8px;pointer-events:none!important;max-width:100%;transition:opacity .4s;text-align:center}
 .hint:empty{display:none}
 
@@ -224,6 +219,40 @@ svg text{font:12.5px var(--mono);fill:var(--mute);paint-order:stroke;stroke:#050
 footer{border-top:1px solid var(--line);color:var(--mute2);font-size:13px}
 .units{font-size:11.5px;color:var(--mute2);margin:0;padding-top:12px;border-top:1px solid var(--line)}
 
+/* painéis simplificados */
+.bloco{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.bloco .note{margin:0}
+.side-l .selhead select{flex:1;font-size:14px}
+.dock-top .dock-layers{padding:0;border:0}
+#ajuda{font:600 14px Geist,sans-serif}
+.ajuda-l{font-size:12.5px;line-height:1.45;color:var(--mute);margin:-6px 0 0}
+.ajuda-l b{color:var(--hi)}
+.ptbox{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.ptbox>div{display:flex;flex-direction:column;gap:2px}.ptbox .num{font-size:13px}
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.passos button{padding:0 4px;font-size:12px}
+#passo{display:flex;flex-direction:column;gap:10px}
+.frase{font-size:13.5px;line-height:1.5;color:var(--ink);margin:0}
+.conta{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.25);display:flex;flex-direction:column;gap:2px}
+.conta .ch{display:flex;align-items:center;gap:7px;font:500 12.5px Geist,sans-serif;color:var(--hi);margin-bottom:2px}
+.conta .ch span{color:var(--mute2);font-weight:400}
+.conta .cl{font:12.5px/1.55 var(--mono);color:#C8C8CE;overflow-wrap:anywhere}
+.conta .cl.s{color:var(--mute)}
+.conta .cl i{font-style:normal;color:var(--mute2)}
+.conta .cl.r b{font-weight:500;font-size:14px}
+.conta .leitura{font-size:12.5px;line-height:1.45;color:var(--mute);margin:4px 0 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.navp{display:flex;justify-content:space-between;gap:8px}
+.navp button{flex:1}
+.lbl.seta{font-family:var(--mono);font-size:11.5px;background:rgba(10,10,13,.85)}
+#tour{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(420px,calc(100% - 32px));border-radius:14px;padding:16px 18px}
+#tour h2{font-size:18px;margin:4px 0 8px}
+#tour p{font-size:14px;color:#C8C8CE}
+#tour .cap{margin:0}
+.tour-b{display:flex;justify-content:flex-end;gap:8px}
+.tour-b .pri{background:#F4F4F5;border-color:#F4F4F5;color:#0A0A0B}
+.realce{outline:2px solid var(--gold)!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(233,196,106,.18)!important}
+
 @media (max-width:1380px){.navlinks{gap:12px}}
 @media (max-width:1300px){.navlinks{display:none}}
 @media (max-width:980px){
@@ -233,20 +262,21 @@ footer{border-top:1px solid var(--line);color:var(--mute2);font-size:13px}
  #scenebox,#defbox{position:relative;height:64vh}
  .lay{position:relative;inset:auto;width:auto;margin:12px}
  .hide-l .side-l,.hide-r .side-r{transform:none;opacity:1;pointer-events:auto}
- .tg{display:none}
+ .tg{display:none}#ajuda{display:grid;margin-left:auto}
  #card,#c-open{position:relative;top:auto;right:auto;max-height:none;width:100%}
  .ctx,.concl,.two,.topics,.topics.t3{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
 <body>
-<section class="app nodet" id="estudio">
+<section class="app" id="estudio">
 <header class="glass">
  <button class="tg" id="tg-l" aria-pressed="true" aria-label="Mostrar ou recolher o painel da esquerda" title="Painel da esquerda (tecla [)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg></button>
  <a class="brand" href="#estudio" title="Voltar ao estúdio"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" aria-hidden="true"><ellipse cx="13" cy="15" rx="11.5" ry="5" stroke="#FAFAFA" stroke-opacity=".35"/><ellipse cx="13" cy="15.8" rx="7" ry="2.9" stroke="#FAFAFA" stroke-opacity=".6"/><circle cx="13" cy="10" r="3.6" fill="#FAFAFA"/></svg><h1 style="font-size:15px;font-weight:600">Poços gravitacionais</h1></a>
  <div class="vsep"></div>
- <nav class="seg-g abas" aria-label="Abas"><a href="index.html" aria-current="page">Sistema em 3D</a><a href="laboratorio.html">Laboratório de um astro</a></nav>
+ <nav class="seg-g abas" aria-label="Abas"><a href="index.html" aria-current="page" title="Vários astros juntos: a mesma conta com o Sistema Solar inteiro">Sistema em 3D</a><a href="laboratorio.html" title="Um astro só, em unidades reais">Laboratório de um astro</a></nav>
  <nav class="navlinks" aria-label="Seções"><a href="#contexto">Contexto</a><a href="#modelagem">Modelagem</a><a href="#conclusao">Conclusão</a></nav>
+ <button class="tg" id="ajuda" aria-label="Como usar (tutorial)" title="Como usar">?</button>
  <button class="tg" id="tg-r" aria-pressed="true" aria-label="Mostrar ou recolher o painel da direita" title="Painel da direita (tecla ])"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/></svg></button>
 </header>
 
@@ -257,122 +287,92 @@ footer{border-top:1px solid var(--line);color:var(--mute2);font-size:13px}
   <div id="labels"></div><div id="tip"></div>
  </div>
 
- <aside class="lay glass scroll side-l" aria-label="Catálogo">
-  <h2>Catálogo</h2>
-  <p>Escolha um astro e clique na cena para soltá-lo em órbita.</p>
-  <div class="seg-g" id="cattabs" role="group" aria-label="Categoria"></div>
-  <div id="objs"></div>
-  <div class="catset">
-   <div class="cap">Ao soltar</div>
-   <label class="rng" for="vmode">Velocidade inicial
-    <select id="vmode"><option value="circ">Órbita circular</option><option value="keep">Manter a velocidade</option><option value="zero">Parado</option></select></label>
-   <label class="rng"><span class="lh">Inclinação <span class="num" id="incl-v">0°</span></span><input type="range" id="incl" min="-80" max="80" step="1" value="0"></label>
-   <label class="rng"><span class="lh">Altura z <span class="num" id="hz-v">0</span></span><input type="range" id="hz" min="-1.5" max="1.5" step="0.05" value="0"></label>
-   <p class="note">Arraste ao soltar para dar a velocidade · Shift solta vários.</p>
+ <aside class="lay glass scroll side-l" aria-label="Astros">
+  <h2>Astros</h2>
+  <div class="bloco">
+   <label for="sel" class="cap">Astro selecionado</label>
+   <div class="selhead"><span id="selorb" aria-hidden="true"></span><select id="sel"></select></div>
+   <button id="fly">Aproximar a câmera</button>
+   <label class="rng" id="mass-l"><span class="lh">Massa <span class="num" id="mass-v"></span></span><input type="range" id="mass" min="-5" max="0.7" step="0.05"></label>
+   <p class="note">Mais massa deixa o poço mais fundo. Arraste um astro na cena para mudá-lo de lugar.</p>
+  </div>
+  <div class="bloco">
+   <div class="cap">Adicionar um astro</div>
+   <div class="objs" id="objs"></div>
+   <p class="note">Escolha um e clique no lençol: ele entra em órbita circular. Esc cancela.</p>
   </div>
  </aside>
 
  <div class="lay mid">
-  <div class="glass pill"><span id="live" aria-hidden="true"></span><span class="num" id="hud"></span><span class="psep"></span><span class="hsel" id="simsel"><select id="preset" aria-label="Cenário"><option value="solar">Sistema Solar</option><option value="binaria">Estrela binária e planetas inclinados</option><option value="exoticos">Pulsar, anã branca e planeta de lava</option><option value="oito">Três corpos em oito</option><option value="buraco">Buraco negro e disco de asteroides</option><option value="troianos">Troianos nos pontos de Lagrange</option><option value="vazio">Construa o seu (uma estrela)</option></select><select id="vis" aria-label="Estilo visual"><option value="arcade">Poço suave</option><option value="real">Poço profundo</option></select></span></div>
+  <div class="glass pill"><span id="live" aria-hidden="true"></span><span class="num" id="hud"></span><span class="psep"></span><select id="preset" aria-label="Cenário"><option value="solar">Sistema Solar</option><option value="buraco">Buraco negro</option></select></div>
   <button class="glass chip" id="c-open">ⓘ Mostrar dados</button>
   <div class="glass" id="card"><div class="cardbar"><button class="chip" id="c-back">← Visão geral</button><span class="sp"></span><button class="chip" id="c-min" aria-pressed="false" title="Recolher (tecla I)">Recolher ▴</button><button class="chip" id="c-x" aria-label="Fechar dados" title="Fechar dados">✕</button></div>
    <h2 id="c-name"></h2><p class="sub" id="c-type"></p><p id="c-desc"></p>
-   <p class="cardh" id="c-realh">Dados reais</p><dl class="kv" id="c-real"></dl>
-   <p class="cardh">Na simulação (unidades normalizadas)</p><div class="fxs" id="c-sim"></div>
-   <label class="rng"><span class="lh">Velocidade orbital <span class="num" id="c-vel-v"></span></span><input type="range" id="c-vel" min="0" max="1.6" step="0.01"></label>
-   <p class="note">× velocidade circular √(M/r) · acima de 1,41 escapa.</p>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="chip" id="c-circ">Órbita circular</button><button class="chip" id="c-spin" aria-pressed="true">Girar câmera</button></div></div>
+   <p class="cardh" id="c-realh">Dados reais</p><dl class="kv" id="c-real"></dl></div>
   <div class="midbot">
    <div class="hint" id="hint"></div>
-   <div class="glass" id="qbar" aria-label="Ir até um astro"></div>
    <div class="glass dock">
     <div class="dock-top">
      <div class="dock-btns">
-      <button class="ib" id="play" aria-pressed="false" aria-label="Pausar"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
+      <button class="ib" id="play" aria-pressed="false" aria-label="Pausar" title="Pausar (espaço)"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg></button>
       <button class="ib" id="reset" aria-label="Recomeçar" title="Recomeçar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
       <button class="ib" id="center" aria-label="Centralizar câmera" title="Centralizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-      <button class="ib" id="full" aria-label="Tela cheia" title="Tela cheia"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
      </div>
      <div class="dsep"></div>
-     <label class="rng" style="flex:1 1 200px"><span class="lh">Tempo <span class="num" id="speed-v"></span></span><input type="range" id="speed" min="0" max="12" step="1" value="10"></label>
+     <label class="rng" style="flex:1 1 180px"><span class="lh">Tempo <span class="num" id="speed-v"></span></span><input type="range" id="speed" min="0" max="6" step="1" value="5"></label>
      <div class="dsep"></div>
-     <label class="rng" style="flex:1 1 130px"><span class="lh">Tamanho <span class="num" id="size-v">2.8×</span></span><input type="range" id="size" min="1" max="6" step="0.1" value="2.8"></label>
-    </div>
-    <div class="dock-layers" role="group" aria-label="Camadas da cena">
-     <span class="cap" style="margin-right:4px">Camadas</span>
-     <button class="tog" data-t="sheet" aria-pressed="true"><i aria-hidden="true"></i>Lençol do potencial</button>
-     <button class="tog" data-t="sit" aria-pressed="true"><i aria-hidden="true"></i>Astros no poço</button>
-     <button class="tog" data-t="levels" aria-pressed="true"><i aria-hidden="true"></i>Curvas de nível</button>
-     <button class="tog" data-t="orbits" aria-pressed="true"><i aria-hidden="true"></i>Órbitas</button>
-     <button class="tog" data-t="trails" aria-pressed="false"><i aria-hidden="true"></i>Trilhas</button>
-     <button class="tog" data-t="forces" aria-pressed="true"><i aria-hidden="true"></i>Forças −∇V</button>
-          <button class="tog" data-t="tan" aria-pressed="true"><i aria-hidden="true"></i>Ponto sob o mouse</button>
-     <button class="tog" data-t="names" aria-pressed="true"><i aria-hidden="true"></i>Nomes</button>
+     <div class="dock-layers" role="group" aria-label="O que mostrar na cena">
+      <button class="tog" data-t="sheet" aria-pressed="true"><i aria-hidden="true"></i>Lençol (gráfico de V)</button>
+      <button class="tog" data-t="levels" aria-pressed="true"><i aria-hidden="true"></i>Curvas de nível</button>
+      <button class="tog" data-t="forces" aria-pressed="false"><i aria-hidden="true"></i>Setas −∇V nos astros</button>
+     </div>
     </div>
    </div>
   </div>
  </div>
 
- <aside class="lay glass scroll side-r" aria-label="Astro selecionado e Cálculo II ao vivo">
-  <div class="selhead"><span id="selorb" aria-hidden="true"></span><div><label for="sel" class="cap">Astro selecionado</label><select id="sel"></select></div></div>
-  <div class="grp">
-   <button id="follow" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Seguir</button>
-   <button id="fly"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/></svg>Aproximar</button>
-   <button id="circ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Circular</button>
-   <button id="slow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5"/></svg>Frear</button>
-   <button id="fast"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Acelerar</button>
-   <button id="remove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Remover</button>
-  </div>
-  <label class="rng" id="mass-l"><span class="lh">Massa <span class="num" id="mass-v"></span></span><input type="range" id="mass" min="-5" max="0.7" step="0.05"></label>
-  <div class="calch"><h2>Cálculo II ao vivo</h2><div><span id="lbl-contas">Contas</span><button class="sw" id="contas" aria-labelledby="lbl-contas" aria-pressed="false"><span></span></button></div></div>
-  <details class="sec" open><summary>A · Função de várias variáveis</summary>
-   <div class="fxs" id="fx-a"></div>
-   <p class="note">V associa um número a cada ponto (x, y, z) do espaço: é uma função f: ℝ³ → ℝ. O lençol é o gráfico de V no plano z = 0 e as linhas são curvas de nível (V constante).</p></details>
-  <details class="sec" open><summary>B · Derivadas parciais</summary>
-   <div class="fxs" id="fx-b"></div>
-   <p class="note">Cada parcial mede quanto V muda quando só uma coordenada varia e as outras ficam fixas. Passe o mouse no lençol para ler ∂V/∂x e ∂V/∂y em qualquer ponto.</p></details>
-  <details class="sec" open><summary>C · Vetor gradiente</summary>
-   <div class="fxs" id="fx-c"></div>
-   <p class="note">O gradiente junta as três parciais num vetor e aponta para onde V mais cresce. A gravidade é o oposto, g = −∇V: as setas na cena mostram para onde cada astro é puxado.</p></details>
-  <p class="units"><p class="units">Unidades normalizadas, G = 1. Massas, distâncias e tamanhos são ilustrativos e fora de escala; as texturas dos astros são geradas por código, não fotos.</p>
+ <aside class="lay glass scroll side-r" aria-label="Cálculo II passo a passo">
+  <h2>Cálculo II passo a passo</h2>
+  <p class="ajuda-l">Clique em qualquer lugar do lençol para escolher o ponto <b>P</b>. Todas as contas abaixo são feitas nesse ponto.</p>
+  <div class="ptbox"><div><span class="cap">Ponto P = (x, y, z)</span><span class="num" id="p-xyz">—</span></div><button class="chip" id="p-ver" title="Aproximar a câmera do ponto P">Ver de perto</button></div>
+  <div class="seg-g passos" id="passos" role="tablist" aria-label="Passos da conta"><button role="tab" data-p="0">1 · Função</button><button role="tab" data-p="1">2 · Parciais</button><button role="tab" data-p="2">3 · Gradiente</button></div>
+  <div id="passo" aria-live="polite"></div>
+  <div class="navp"><button id="p-ant">← Anterior</button><button id="p-prox">Próximo →</button></div>
+  <p class="units">Unidades da simulação (G = 1): massa do Sol = 1. Distâncias e tamanhos fora de escala. r<sub>j</sub> é a distância de P ao astro j (com um ε = 0,004 que evita dividir por zero).</p>
  </aside>
 </div>
 
+<div id="tour" class="glass" role="dialog" aria-modal="false" aria-labelledby="tour-t" hidden>
+ <p class="cap" id="tour-n"></p><h2 id="tour-t"></h2><p id="tour-p"></p>
+ <div class="tour-b"><button id="tour-skip">Pular</button><button id="tour-next" class="pri">Próximo</button></div>
+</div>
 </section>
 
 <section class="band alt" id="contexto"><div class="wrap">
 <h2>Por que isso importa em computação</h2>
-<p class="lede" style="color:var(--mute)">Escolha astros no catálogo, solte-os no espaço, arraste-os para outra posição e aproxime a câmera até a superfície. O lençol embaixo é o potencial V(x, y, 0); cada astro afunda no próprio poço. O painel da direita mostra, ao vivo, a função, as derivadas parciais e o gradiente no astro selecionado.</p>
-<p>Um sistema gravitacional é o exemplo físico mais limpo de uma função de várias variáveis que um programa precisa avaliar e derivar milhares de vezes por quadro.</p>
+<p>Um sistema gravitacional é um exemplo físico de função de várias variáveis que um programa precisa avaliar e derivar milhares de vezes por segundo.</p>
 <div class="ctx">
- <div class="panel"><h3>Computação gráfica e jogos</h3><p>Motores 3D calculam a força F = −m∇V em cada corpo a cada quadro para mover tudo na tela. A própria cena usa derivadas parciais na GPU: as linhas de grade e as curvas de nível do lençol saem de derivadas de tela (fwidth) nos shaders.</p></div>
- <div class="panel"><h3>Engenharia espacial</h3><p>Para planejar a rota de uma sonda, o programa avalia o potencial dos planetas ao longo do caminho e usa o gradiente para saber para onde e com que força ela será puxada em cada ponto.</p></div>
- <div class="panel"><h3>Ciência de dados e IA</h3><p>Treinar uma rede neural é descer o gradiente de uma função de perda de milhões de variáveis: cada parâmetro é uma coordenada, e cada derivada parcial diz quanto ajustar aquele parâmetro.</p></div>
+ <div class="panel"><h3>Jogos e computação gráfica</h3><p>Motores de física calculam a força −∇V em cada corpo, a cada quadro, para mover tudo na tela.</p></div>
+ <div class="panel"><h3>Engenharia espacial</h3><p>A rota de uma sonda é planejada avaliando o potencial dos planetas e o seu gradiente ao longo do caminho.</p></div>
+ <div class="panel"><h3>Inteligência artificial</h3><p>Treinar uma rede neural é descer o gradiente de uma função de milhões de variáveis, como uma bola rolando para o fundo do poço.</p></div>
 </div>
 </div></section>
 
 <section class="band" id="modelagem"><div class="wrap">
 <h2>Modelagem: três conceitos de Cálculo II</h2>
-<p>Com astros de massa m<sub>j</sub> nas posições P<sub>j</sub>, o potencial sentido no ponto (x, y, z) é uma função de três variáveis, e o movimento vem de X″ = −∇V:</p>
+<p>Com astros de massa m<sub>j</sub> nas posições (x<sub>j</sub>, y<sub>j</sub>, z<sub>j</sub>), o potencial no ponto (x, y, z) é:</p>
 <div class="f">V(x, y, z) = − Σ<sub>j</sub> m<sub>j</sub> / √( (x − x<sub>j</sub>)² + (y − y<sub>j</sub>)² + (z − z<sub>j</sub>)² + ε² )</div>
 <div class="topics t3">
- <div class="panel topic"><h3><small>A · Função de várias variáveis</small>Um número para cada ponto do espaço</h3>
-  <p>V recebe três números (x, y, z) e devolve um: f: ℝ³ → ℝ. O domínio é o espaço sem as posições dos astros (o ε evita a divisão por zero) e os valores são negativos. As superfícies V = k são as equipotenciais; no plano z = 0 elas viram as curvas de nível do lençol, que é o gráfico de V.</p>
-  <pre><span class="c">// altura de cada vértice do lençol</span>
-const u = -pot(x, y, 0)/V0;
-const h = -A*Math.log(1 + u)/K;</pre>
-  <p class="see">No estúdio: Lençol do potencial, Curvas de nível e a seção A do painel.</p></div>
- <div class="panel topic"><h3><small>B · Derivadas parciais</small>Variando uma coordenada por vez</h3>
-  <p>∂V/∂x é a taxa de variação de V quando só x muda e y, z ficam fixos. Derivando (r<sub>j</sub>² + ε²)<sup>−1/2</sup>, cada astro contribui com m<sub>j</sub>(x − x<sub>j</sub>)/r<sub>j</sub>³; o mesmo vale para y e z. O painel confere o valor analítico com a diferença central [V(x + h) − V(x − h)] / 2h.</p>
+ <div class="panel topic"><h3><small>Passo 1 · Função de várias variáveis</small>Um número para cada ponto</h3>
+  <p>V recebe três números (x, y, z) e devolve um. O lençol é o gráfico de V no plano z = 0, e as linhas desenhadas nele são curvas de nível (V constante).</p>
+  <pre>V -= m / Math.sqrt(r2);   <span class="c">// soma de cada astro</span></pre></div>
+ <div class="panel topic"><h3><small>Passo 2 · Derivadas parciais</small>Uma coordenada por vez</h3>
+  <p>∂V/∂x diz quanto V muda quando só x varia. Derivando, cada astro contribui com m<sub>j</sub>(x − x<sub>j</sub>)/r<sub>j</sub>³; o mesmo vale para y e z.</p>
   <pre>Vx += m*(x - xj)/r3;   <span class="c">// ∂V/∂x</span>
-Vy += m*(y - yj)/r3;   <span class="c">// ∂V/∂y</span>
-Vz += m*(z - zj)/r3;   <span class="c">// ∂V/∂z</span></pre>
-  <p class="see">No estúdio: seção B do painel e o ponto sob o mouse no lençol.</p></div>
- <div class="panel topic"><h3><small>C · Vetor gradiente</small>A gravidade aponta contra o gradiente</h3>
-  <p>O gradiente junta as parciais num vetor, ∇V = (∂V/∂x, ∂V/∂y, ∂V/∂z), que aponta para onde V mais cresce. A gravidade é o oposto, g = −∇V, e seu módulo |∇V| é a intensidade da gravidade. É ela que a simulação usa para mover cada astro.</p>
-  <pre>const grad = [Vx, Vy, Vz];
-const a = [-grad[0], -grad[1], -grad[2]];   <span class="c">// g = −∇V</span></pre>
-  <p class="see">No estúdio: setas Forças −∇V e a seção C do painel.</p></div>
+Vy += m*(y - yj)/r3;   <span class="c">// ∂V/∂y</span></pre></div>
+ <div class="panel topic"><h3><small>Passo 3 · Vetor gradiente</small>A gravidade é −∇V</h3>
+  <p>∇V = (∂V/∂x, ∂V/∂y, ∂V/∂z) aponta para onde V mais cresce. A gravidade é o oposto, −∇V, e é ela que a simulação usa para mover os astros.</p>
+  <pre>a = [-Vx, -Vy, -Vz];   <span class="c">// g = −∇V</span></pre></div>
 </div>
 </div></section>
 
@@ -380,16 +380,16 @@ const a = [-grad[0], -grad[1], -grad[2]];   <span class="c">// g = −∇V</span
 <h2>Conclusão</h2>
 <div class="concl">
  <div class="panel"><h3>Aprendizados</h3><ul>
-  <li>Uma única função V(x, y, z) descreve a gravidade de vários astros ao mesmo tempo.</li>
-  <li>As derivadas parciais dizem como V muda em cada direção dos eixos; juntas, formam o gradiente.</li>
-  <li>O gradiente liga a matemática à física: com o sinal trocado, é a gravidade que move os astros.</li></ul></div>
+  <li>Uma única função V(x, y, z) descreve a gravidade de vários astros juntos.</li>
+  <li>As derivadas parciais dizem como V muda em cada eixo; juntas, formam o gradiente.</li>
+  <li>Com o sinal trocado, o gradiente é a gravidade que move os astros.</li></ul></div>
  <div class="panel"><h3>Limitações</h3><ul>
-  <li>Gravitação newtoniana com G = 1, distâncias comprimidas e tamanhos fora de escala.</li>
+  <li>Gravitação de Newton com G = 1 e tamanhos fora de escala.</li>
   <li>Passo de tempo fixo: encontros muito próximos perdem precisão.</li>
   <li>O lençol mostra só a fatia z = 0 do potencial.</li></ul></div>
  <div class="panel"><h3>Próximos passos</h3><ul>
-  <li>Superfícies de nível 3D, mostrando as equipotenciais no espaço.</li>
-  <li>Comparar a queda no poço com a descida do gradiente usada no treino de redes neurais.</li></ul></div>
+  <li>Mostrar as superfícies de nível em 3D.</li>
+  <li>Comparar a queda no poço com a descida do gradiente em redes neurais.</li></ul></div>
 </div>
 </div></section>
 
@@ -413,7 +413,6 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1]
 const len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>{const l=len(a)||1;return mul(a,1/l);};
 const rotAxis=(v,k,ang)=>{const c=Math.cos(ang),s=Math.sin(ang);return add(add(mul(v,c),mul(cross(k,v),s)),mul(k,dot(k,v)*(1-c)));};
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const tag=t=>`<span class="tag t-${t==='mínimo'?'min':t==='máximo'?'max':'sela'}">${t}</span>`;
 
 
 if(!window.THREE||!THREE.OrbitControls){$('#loading').textContent='Não foi possível carregar o Three.js. A cena 3D precisa de internet na primeira vez.';}
@@ -441,9 +440,9 @@ const CAT={
 };
 const EPS=0.004,EPS2=EPS*EPS,DT=0.002;
 let B=[],uid=0,sel=null,armed=null,simT=0,E0=0,logLines=[],paused=false,arcade=false,sizeMul=2.8,followB=null,fly=null,focusB=null;
-const show={sheet:true,sit:true,levels:true,orbits:true,trails:false,forces:true,lpts:false,tan:true,names:true};
+const show={sheet:true,sit:true,levels:true,orbits:true,trails:false,forces:false,names:true};
 const YEAR=2*Math.PI*Math.sqrt(1.2**3/1.015);/* 1 ano = período da Terra simulada */
-const TIME=[-200,-100,-50,-20,-5,-1,0,1,5,20,50,100,200];/* dias por segundo */
+const TIME=[0,1,5,20,50,100,200];/* dias por segundo */
 const REAL={
  'Sol':{t:'Estrela anã amarela (tipo G2V)',d:'Contém 99,8% da massa do Sistema Solar. Sua gravidade mantém todos os planetas em órbita.',f:[['Diâmetro','1.392.700 km'],['Massa','1,989 × 10³⁰ kg'],['Temperatura da superfície','≈ 5.500 °C'],['Idade','≈ 4,6 bilhões de anos']]},
  'Mercúrio':{t:'Planeta rochoso',d:'O menor planeta e o mais próximo do Sol, coberto de crateras e quase sem atmosfera.',f:[['Diâmetro','4.879 km'],['Distância média do Sol','57,9 milhões de km'],['Ano','88 dias'],['Dia solar','176 dias terrestres']]},
@@ -588,21 +587,8 @@ const PRESETS={
   for(let k=0;k<36;k++)orbitAround(sol,'asteroide',2.6+rnd()*0.3,rnd()*6.28,(rnd()-.5)*10);
   orbitAround(sol,'jupiter',3.4,2.2,1.5,{name:'Júpiter'});orbitAround(sol,'saturno',4.8,5,2.5,{name:'Saturno'});orbitAround(sol,'netuno',6.6,0.7,1,{name:'Urano',col:'#8fd8e8',r:0.05,kind:'uranus'});orbitAround(sol,'netuno',8.4,3.3,1.8,{name:'Netuno'});
   orbitAround(sol,'cometa',4.6,3.6,24,{name:'Cometa Halley-like',f:0.42});zeroMomentum();setCam(12,0.5);return terra;},
- binaria(){const m1=0.6,m2=0.4,d=0.7,w=Math.sqrt((m1+m2)/d**3);mk('sol',[-d*m2,0,0],[0,-w*d*m2,0],{m:m1,name:'Estrela A'});mk('vermelha',[d*m1,0,0],[0,w*d*m1,0],{m:m2,name:'Estrela B'});
-  const c={m:1,p:[0,0,0],v:[0,0,0]};const pl=orbitAround(c,'terra',2.0,0,35,{name:'Planeta inclinado'});orbitAround(c,'saturno',3.1,2.5,-12,{name:'Gigante anelado'});
-  zeroMomentum();setCam(8,0.45);return pl;},
- exoticos(){const m1=1.4,m2=0.6,d=0.8,w=Math.sqrt((m1+m2)/d**3);mk('neutrons',[-d*m2/2,0,0],[0,-w*d*m2/2,0],{name:'Pulsar'});mk('branca',[d*m1/2,0,0],[0,w*d*m1/2,0],{name:'Anã branca'});
-  const c={m:2,p:[0,0,0],v:[0,0,0]};const lv=orbitAround(c,'lava',2.3,1,10,{name:'Planeta de lava'});orbitAround(c,'netuno',3.6,4,-8,{name:'Gigante de gelo'});orbitAround(c,'cometa',4.2,2,30,{f:0.5,name:'Cometa'});
-  zeroMomentum();setCam(8,0.5);return lv;},
- oito(){const p1=[0.97000436,-0.24308753,0],v3=[-0.93240737,-0.86473146,0];const v1=mul(v3,-0.5);
-  mk('sol',p1,v1,{m:1,r:0.08,name:'Corpo 1'});mk('azul',mul(p1,-1),v1,{m:1,r:0.08,name:'Corpo 2'});const c=mk('vermelha',[0,0,0],v3,{m:1,r:0.08,name:'Corpo 3'});setCam(3.6,0.85);return c;},
  buraco(){const bh=mk('buraco',[0,0,0],[0,0,0],{name:'Buraco negro'});for(let k=0;k<80;k++)orbitAround(bh,'asteroide',0.8+rnd()*1.9,rnd()*6.28,(rnd()-.5)*30,{f:0.55+rnd()*0.55});
   const s=orbitAround(bh,'vermelha',2.9,0.5,20,{name:'Estrela vizinha',f:0.85});orbitAround(bh,'sonda',1.4,3,8,{name:'Sonda',f:1.25});zeroMomentum();setCam(7.5,0.45);return s;},
- troianos(){const m1=1,m2=0.02,d=1.5,M=m1+m2,mu=m2/M,w=Math.sqrt(M/d**3);mk('sol',[-mu*d,0,0],[0,-w*mu*d,0],{name:'Sol'});const jp=mk('jupiter',[(1-mu)*d,0,0],[0,w*(1-mu)*d,0],{m:m2,name:'Júpiter'});
-  const L=[[0.5-mu,Math.sqrt(3)/2],[0.5-mu,-Math.sqrt(3)/2]];for(const [X,Y] of L)for(let k=0;k<9;k++){const x=(X+(rnd()-.5)*0.12)*d,y=(Y+(rnd()-.5)*0.12)*d,z=(rnd()-.5)*0.04;mk('asteroide',[x,y,z],[-w*y,w*x,0]);}
-  const l1=lagrangePts(mu).find(p=>p.name==='L1');for(let k=0;k<3;k++){const x=(l1.X+(k-1)*0.004)*d;mk('sonda',[x,0,0],[0,w*x,0],{name:'Sonda L1 '+(k+1)});}
-  setCam(5.2,1.1);return jp;},
- vazio(){mk('sol',[0,0,0],[0,0,0],{name:'Estrela'});setCam(6,0.6);armed='terra';return null;}
 };
 
 /* ---------- physics ---------- */
@@ -625,37 +611,7 @@ function ext(P,excl,eps=EPS){let V=0;const g=[0,0,0],H=[[0,0,0],[0,0,0],[0,0,0]]
   for(let a=0;a<3;a++){g[a]+=o.m*d[a]/r3;for(let c=0;c<3;c++)H[a][c]+=o.m*((a===c?1:0)/r3-3*d[a]*d[c]/r5);}}
  return {V,g,H};}
 function potAt(P,excl,eps=EPS){let V=0;const e2=eps*eps;for(const o of B){if(o===excl||!o.m)continue;const dx=P[0]-o.p[0],dy=P[1]-o.p[1],dz=P[2]-o.p[2];V-=o.m/Math.sqrt(dx*dx+dy*dy+dz*dz+e2);}return V;}
-function eig3(A){const p1=A[0][1]**2+A[0][2]**2+A[1][2]**2,q=(A[0][0]+A[1][1]+A[2][2])/3;if(p1<1e-30)return [A[0][0],A[1][1],A[2][2]].sort((a,b)=>b-a);
- const p=Math.sqrt(((A[0][0]-q)**2+(A[1][1]-q)**2+(A[2][2]-q)**2+2*p1)/6);const Bm=A.map((r,i)=>r.map((v,j)=>(v-(i===j?q:0))/p));
- const det=Bm[0][0]*(Bm[1][1]*Bm[2][2]-Bm[1][2]*Bm[2][1])-Bm[0][1]*(Bm[1][0]*Bm[2][2]-Bm[1][2]*Bm[2][0])+Bm[0][2]*(Bm[1][0]*Bm[2][1]-Bm[1][1]*Bm[2][0]);
- const r=Math.max(-1,Math.min(1,det/2)),phi=Math.acos(r)/3;const e1=q+2*p*Math.cos(phi),e3=q+2*p*Math.cos(phi+2*Math.PI/3);return [e1,3*q-e1-e3,e3];}
-function solveN(J,F){const n=F.length,M=J.map((r,i)=>[...r,-F[i]]);for(let c=0;c<n;c++){let piv=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;if(Math.abs(M[piv][c])<1e-18)return null;[M[c],M[piv]]=[M[piv],M[c]];
- for(let r=0;r<n;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k];}}return M.map((r,i)=>r[n]/r[i]);}
 function dominant(b,P=b.p){let best=null,bs=-1;for(const o of B){if(o===b||!o.m)continue;const d=len(sub(P,o.p)),s=o.m/(d*d+1e-12);if(s>bs){bs=s;best=o;}}return best;}
-function tides(b){const R=b.r,P=b.p,out=[];if(!B.some(o=>o!==b&&o.m))return out;
- const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,1,1],[1,1,-1],[1,-1,1],[-1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1],[-1,-1,-1]].map(norm);
- for(const u of dirs){let X=add(P,mul(u,R)),f=ext(X,b,0),lam=dot(f.g,sub(X,P))/(2*R*R),ok=false;
-  for(let it=0;it<60;it++){f=ext(X,b,0);const d=sub(X,P);const F=[f.g[0]-2*lam*d[0],f.g[1]-2*lam*d[1],f.g[2]-2*lam*d[2],dot(d,d)-R*R];
-   const sc=Math.abs(F[0])+Math.abs(F[1])+Math.abs(F[2]);if(sc<1e-9*(1+len(f.g))&&Math.abs(F[3])<1e-12){ok=true;break;}
-   const J=[[f.H[0][0]-2*lam,f.H[0][1],f.H[0][2],-2*d[0]],[f.H[1][0],f.H[1][1]-2*lam,f.H[1][2],-2*d[1]],[f.H[2][0],f.H[2][1],f.H[2][2]-2*lam,-2*d[2]],[2*d[0],2*d[1],2*d[2],0]];
-   const s=solveN(J,F);if(!s)break;const st=len(s.slice(0,3)),k=st>R*0.5?R*0.5/st:1;X=add(X,mul(s,k));lam+=s[3]*k;}
-  if(!ok)continue;if(out.some(o=>len(sub(o.X,X))<R*1e-3))continue;out.push({X,lam,V:f.V,g:f.g});}
- for(const o of out){const n=norm(sub(o.X,P));let t1=norm(cross(n,[0,0,1]));if(len(cross(n,[0,0,1]))<1e-6)t1=[1,0,0];const t2=cross(n,t1);let up=0,dn=0;
-  for(const t of [t1,t2,mul(t1,-1),mul(t2,-1)]){const q=add(P,mul(norm(add(n,mul(t,0.05))),R));const v=potAt(q,b,0);if(v>o.V)up++;else dn++;}
-  o.type=up===4?'mínimo':dn===4?'máximo':'sela';}
- return out;}
-const lpCache={};
-function lagrangePts(mu){const key=mu.toFixed(4);if(lpCache[key])return lpCache[key];
- const F=(X,Y)=>{let fx=-X,fy=-Y,fxx=-1,fyy=-1,fxy=0;for(const [m,x0] of [[1-mu,-mu],[mu,1-mu]]){const dx=X-x0,dy=Y,r2=dx*dx+dy*dy,r=Math.sqrt(r2),r3=r*r2,r5=r3*r2;fx+=m*dx/r3;fy+=m*dy/r3;fxx+=m*(1/r3-3*dx*dx/r5);fyy+=m*(1/r3-3*dy*dy/r5);fxy-=3*m*dx*dy/r5;}return {fx,fy,fxx,fyy,fxy};};
- const h=Math.cbrt(mu/3),seeds=[[0.5-mu,0.87],[0.5-mu,-0.87],[-1,0],[1-mu-h,0],[1-mu+h,0],[1-mu-0.6*h,0],[1-mu+1.4*h,0]],out=[];
- for(let [X,Y] of seeds){let ok=false;for(let it=0;it<80;it++){const f=F(X,Y),D=f.fxx*f.fyy-f.fxy*f.fxy;if(!isFinite(D)||Math.abs(D)<1e-14)break;let dx=(f.fyy*f.fx-f.fxy*f.fy)/D,dy=(-f.fxy*f.fx+f.fxx*f.fy)/D;const st=Math.hypot(dx,dy);if(st>0.1){dx*=0.1/st;dy*=0.1/st;}X-=dx;Y-=dy;if(st<1e-12){ok=true;break;}}
-  const f=F(X,Y);if(!ok&&Math.hypot(f.fx,f.fy)>1e-8)continue;if(out.some(o=>Math.hypot(o.X-X,o.Y-Y)<1e-4))continue;const D=f.fxx*f.fyy-f.fxy*f.fxy;
-  const name=Y>0.3?'L4':Y<-0.3?'L5':X<-mu?'L3':X<1-mu?'L1':'L2';out.push({name,X,Y,D,type:D<0?'sela':(f.fxx>0?'mínimo':'máximo')});}
- out.sort((a,b)=>a.name.localeCompare(b.name));return lpCache[key]=out;}
-function pairInfo(){const ms=B.filter(b=>b.m>0).sort((a,b)=>b.m-a.m);if(ms.length<2)return null;
- let a=ms[0],b=null,bs=-1;for(const o of ms.slice(1)){const s=o.m/len(sub(o.p,a.p));if(s>bs){bs=s;b=o;}}if(!b||b.m/a.m<1e-5)return null;
- const M=a.m+b.m,mu=b.m/M,c=mul(add(mul(a.p,a.m),mul(b.p,b.m)),1/M),r=sub(b.p,a.p),d=len(r),vr=sub(b.v,a.v);let n=cross(r,vr);n=len(n)>1e-9?norm(n):[0,0,1];const e1=norm(r),e2=cross(n,e1);
- const ecc=len(sub(mul(cross(vr,cross(r,vr)),1/M),e1));return {a,b,mu,c,d,ecc,pts:lagrangePts(mu).map(p=>({...p,w:add(c,add(mul(e1,p.X*d),mul(e2,p.Y*d)))}))};}
 
 /* ---------- gravity sheet ---------- */
 const SEG=140;const sheetGeo=new THREE.PlaneGeometry(2,2,SEG,SEG);const depthAttr=new THREE.BufferAttribute(new Float32Array(sheetGeo.attributes.position.count),1);sheetGeo.setAttribute('depth',depthAttr);
@@ -687,21 +643,41 @@ const dz=b=>show.sheet&&show.sit?hAt(b.p[0],b.p[1]):0;
 const disp=b=>{const h=b._h;if(h){const f=b._f;return [h.p[0]+(b.p[0]-h.p[0])*f,h.p[1]+(b.p[1]-h.p[1])*f,h.p[2]+(b.p[2]-h.p[2])*f+(h._dz||0)];}return [b.p[0],b.p[1],b.p[2]+(b._dz||0)];};
 function satSpread(){for(const b of B){b._h=null;b._f=1;const dm=dominant(b);if(!dm||dm.m<=b.m||dm.kind==='star'||dm.kind==='pulsar'||dm.kind==='bh')continue;const d=len(sub(b.p,dm.p)),need=2.4*(dm.r+b.r)*sizeMul;if(d>1e-9&&d<need){b._h=dm;b._f=need/d;}}}
 
-/* tangent plane, selection ring, arrows, lagrange markers, ghost */
-const tanG=new THREE.Group();{const pg=new THREE.PlaneGeometry(1,1);tanG.add(new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:0xff6b4a,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false})));tanG.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg),new THREE.LineBasicMaterial({color:0xff6b4a})));}
-const tanArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0x5ad1e6);scene.add(tanG,tanArrow);tanG.visible=tanArrow.visible=false;
+/* seleção, seta de velocidade, fantasma */
 const selRing=new THREE.Mesh(new THREE.RingGeometry(1.3,1.36,64),new THREE.MeshBasicMaterial({color:0x5ad1e6,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));scene.add(selRing);
 const velArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0x5ad1e6);scene.add(velArrow);
-const lpMarks=['L1','L2','L3','L4','L5'].map(n=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(1),new THREE.MeshBasicMaterial({color:0xf2c14e,wireframe:true}));scene.add(m);const l=document.createElement('div');l.className='lbl lp';l.textContent=n;$('#labels').append(l);return {m,l};});
-const pairLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0xffffff,transparent:true,opacity:.3,dashSize:.06,gapSize:.06}));scene.add(pairLine);
 const ghost=new THREE.Mesh(SPH_S,new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.6}));ghost.visible=false;scene.add(ghost);
 const aimArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0x5ad1e6);aimArrow.visible=false;scene.add(aimArrow);
 const dropLines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x9fb8ff,transparent:true,opacity:.28}));dropLines.frustumCulled=false;scene.add(dropLines);
+const V3=a=>new THREE.Vector3(a[0],a[1],a[2]);
+
+/* ---------- ponto P e as setas da conta (mesmas cores do painel) ---------- */
+const COR={x:'#F2A7A0',y:'#4ADE80',z:'#FAFAFA',g:'#E9C46A',m:'#9CC3E6'};
+const PT0=[1.3,-1.8,0];let PT=PT0.slice(),passo=0;
+function mkSeta(col){const mat=new THREE.MeshBasicMaterial({color:col,transparent:true,depthTest:false,depthWrite:false});const g=new THREE.Group(),sh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,12),mat),hd=new THREE.Mesh(new THREE.ConeGeometry(1,1,18),mat);
+ sh.renderOrder=hd.renderOrder=6;g.add(sh,hd);g.visible=false;scene.add(g);const l=document.createElement('div');l.className='lbl seta';l.style.color=col;l.style.borderColor=col;$('#labels').append(l);return {g,sh,hd,mat,l};}
+const SETA={x:mkSeta(COR.x),y:mkSeta(COR.y),g:mkSeta(COR.g),m:mkSeta(COR.m)};
+const ptMark=new THREE.Mesh(SPH_S,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthTest:false}));ptMark.renderOrder=7;scene.add(ptMark);
+const ptLbl=document.createElement('div');ptLbl.className='lbl seta';$('#labels').append(ptLbl);
+function hideSeta(s){s.g.visible=false;s.l.style.display='none';}
+/* seta de O na direção unitária d, comprimento L, espessura w */
+function setSeta(s,O,d,L,w,txt,op){if(!(L>1e-9)){hideSeta(s);return;}const hl=Math.min(L*0.4,w*7);
+ s.g.position.set(O[0],O[1],O[2]);s.g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),V3(d));s.sh.scale.set(w,L-hl,w);s.sh.position.set(0,(L-hl)/2,0);s.hd.scale.set(w*2.8,hl,w*2.8);s.hd.position.set(0,L-hl/2,0);s.mat.opacity=op;s.g.visible=true;
+ if(txt){s.l.textContent=txt;place2D(s.l,add(O,mul(d,L)),6,0);}else s.l.style.display='none';}
+function updSetas(){const on=!focusB&&B.some(o=>o.m);ptMark.visible=on;if(!on){ptLbl.style.display='none';Object.values(SETA).forEach(hideSeta);return;}
+ const f=ext(PT,null),O=[PT[0],PT[1],(show.sheet?hAt(PT[0],PT[1]):0)+SP.L*0.004],dist=camera.position.distanceTo(V3(O));
+ ptMark.position.set(O[0],O[1],O[2]);ptMark.scale.setScalar(dist*0.008);ptLbl.textContent=passo===0?'P · V = '+fmt(f.V,3):'P';place2D(ptLbl,O,10,-12);
+ const gx=f.g[0],gy=f.g[1],gh=Math.hypot(gx,gy);if(passo===0||gh<1e-12){Object.values(SETA).forEach(hideSeta);return;}
+ /* ∇V desenhado com tamanho fixo na tela; as parciais usam a mesma escala k, então somadas dão ∇V */
+ const Lg=SP.L*0.1,k=Lg/gh,w=dist*0.0035,op=passo===2?0.4:1;
+ setSeta(SETA.x,O,[gx<0?-1:1,0,0],k*Math.abs(gx),w,passo===1?'∂V/∂x = '+fmt(gx,3):'',op);
+ setSeta(SETA.y,passo===2?add(O,[k*gx,0,0]):O,[0,gy<0?-1:1,0],k*Math.abs(gy),w,passo===1?'∂V/∂y = '+fmt(gy,3):'',op);
+ if(passo===2){const u=[gx/gh,gy/gh,0];setSeta(SETA.g,O,u,Lg,w*1.25,'∇V',1);setSeta(SETA.m,O,mul(u,-1),Lg,w*1.25,'−∇V = gravidade',1);}
+ else{hideSeta(SETA.g);hideSeta(SETA.m);}}
 
 /* ---------- input (registered before OrbitControls so it can veto) ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let W=1,H=1;
 const setNDC=e=>{const r=cvs.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);return [e.clientX-r.left,e.clientY-r.top];};
-const V3=a=>new THREE.Vector3(a[0],a[1],a[2]);
 function pickBody(){const hits=ray.intersectObjects(B.map(b=>b.vis.mesh),true);for(const h of hits){let o=h.object;while(o&&!o.userData.b)o=o.parent;if(o)return o.userData.b;}return null;}
 function hitAtHeight(zReal){let off=0,X=null;for(let k=0;k<6;k++){const pl=new THREE.Plane(new THREE.Vector3(0,0,1),-(zReal+off));const q=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,q))return X;X=[q.x,q.y,zReal];if(!(show.sheet&&show.sit))break;off=hAt(q.x,q.y);}return X;}
 let place=null,dragB=null,downAt=null;
@@ -709,7 +685,7 @@ function circVel(P,exclude,inclDeg,keepPlane){const dm=dominant(exclude,P);if(!d
  if(keepPlane&&exclude){const c=cross(rv,sub(exclude.v,dm.v));if(len(c)>1e-9)n=norm(c);}else{if(Math.abs(rh[2])>0.95)n=[1,0,0];n=norm(sub(n,mul(rh,dot(n,rh))));n=rotAxis(n,rh,(inclDeg||0)*Math.PI/180);}
  const t=norm(cross(n,rh));return add(dm.v,mul(t,Math.sqrt((dm.m+(exclude?exclude.m:0))/r)));}
 cvs.addEventListener('pointerdown',e=>{if(e.button!==0)return;const [sx,sy]=setNDC(e);downAt=[sx,sy,performance.now()];$('#hint').style.opacity=0;
- if(armed){const P=hitAtHeight(+$('#hz').value);if(P){place={type:armed,P,sx,sy,drag:false,Q:null};controls.enabled=false;cvs.setPointerCapture(e.pointerId);}return;}
+ if(armed){const P=hitAtHeight(0);if(P){place={type:armed,P,sx,sy,drag:false,Q:null};controls.enabled=false;cvs.setPointerCapture(e.pointerId);}return;}
  const b=pickBody();if(b){dragB={b,sx,sy,moved:false,vert:e.altKey||e.ctrlKey,z0:b.p[2]};controls.enabled=false;cvs.setPointerCapture(e.pointerId);sel=b;fillSel();}});
 cvs.addEventListener('pointermove',e=>{const [sx,sy]=setNDC(e);
  if(place){if(Math.hypot(sx-place.sx,sy-place.sy)>8)place.drag=true;place.Q=hitAtHeight(place.P[2]);return;}
@@ -718,75 +694,42 @@ cvs.addEventListener('pointermove',e=>{const [sx,sy]=setNDC(e);
   b.vis.trail.n=0;accAll();return;}
  if(e.buttons)return;
  const hb=pickBody();const tip=$('#tip');if(hb){tip.style.display='block';tip.style.left=(sx+14)+'px';tip.style.top=(sy+10)+'px';const dm=dominant(hb);tip.textContent=hb.name+' · m = '+(hb.m?fmt(hb.m,4):'≈ 0')+(dm?' · '+fmt(len(sub(hb.p,dm.p)),2)+' de '+dm.name:'');cvs.style.cursor='pointer';}else{tip.style.display='none';cvs.style.cursor='';}
- if(armed){const P=hitAtHeight(+$('#hz').value);ghost.visible=!!P;if(P){ghost.position.set(P[0],P[1],P[2]+(show.sheet&&show.sit?hAt(P[0],P[1]):0));ghost.scale.setScalar(Math.max(CAT[armed].r*sizeMul,0.03));ghost.material.color.set(CAT[armed].col);}tanG.visible=tanArrow.visible=false;return;}
- if(show.sheet&&show.tan&&!hb){const h=ray.intersectObject(sheet);if(h.length){const X=h[0].point;showTangent(X.x,X.y);return;}}tanG.visible=tanArrow.visible=false;});
-function endPointer(e){controls.enabled=true;
- if(place){let v;const mode=$('#vmode').value;if(place.drag&&place.Q){v=mul(sub(place.Q,place.P),0.9);const dm=dominant(null,place.P),i=+$('#incl').value*Math.PI/180;if(dm&&i)v=rotAxis(v,norm(sub(place.P,dm.p)),i);if(dm)v=add(v,dm.v);}
-  else v=mode==='circ'?circVel(place.P,null,+$('#incl').value,false):((dominant(null,place.P)||{v:[0,0,0]}).v.slice());
-  const b=mk(place.type,place.P,v);accAll();E0=energy().E;sel=b;logEv(b.name+' adicionado');fillSel();place=null;aimArrow.visible=false;if(!e.shiftKey){armed=null;syncArm();}return;}
- if(dragB){const b=dragB.b;if(dragB.moved){b.held=false;const mode=$('#vmode').value;if(mode==='circ')b.v=circVel(b.p,b,0,true);else if(mode==='zero'){const dm=dominant(b);b.v=dm?dm.v.slice():[0,0,0];}
-   b.vis.trail.n=0;accAll();E0=energy().E;logEv(b.name+' movido');}else enterFocus(b);dragB=null;}}
+ if(armed){const P=hitAtHeight(0);ghost.visible=!!P;if(P){ghost.position.set(P[0],P[1],P[2]+(show.sheet&&show.sit?hAt(P[0],P[1]):0));ghost.scale.setScalar(Math.max(CAT[armed].r*sizeMul,0.03));ghost.material.color.set(CAT[armed].col);}}});
+function endPointer(e){controls.enabled=true;const [sx,sy]=setNDC(e);
+ if(place){let v;if(place.drag&&place.Q){v=mul(sub(place.Q,place.P),0.9);const dm=dominant(null,place.P);if(dm)v=add(v,dm.v);}else v=circVel(place.P,null,0,false);
+  const b=mk(place.type,place.P,v);accAll();E0=energy().E;sel=b;logEv(b.name+' adicionado');fillSel();place=null;aimArrow.visible=false;downAt=null;if(!e.shiftKey){armed=null;syncArm();}return;}
+ if(dragB){const b=dragB.b;if(dragB.moved){b.held=false;b.v=circVel(b.p,b,0,true);b.vis.trail.n=0;accAll();E0=energy().E;logEv(b.name+' movido');}else enterFocus(b);dragB=null;downAt=null;return;}
+ /* clique curto no lençol (sem arrastar a câmera): escolhe o ponto P */
+ if(downAt&&e.type==='pointerup'&&!focusB&&Math.hypot(sx-downAt[0],sy-downAt[1])<5&&performance.now()-downAt[2]<600){const h=show.sheet?ray.intersectObject(sheet):[];let X=h.length?[h[0].point.x,h[0].point.y]:null;
+  if(!X){const q=hitAtHeight(0);if(q)X=[q[0],q[1]];}if(X){PT=[X[0],X[1],0];updateUI();}}
+ downAt=null;}
 cvs.addEventListener('pointerup',endPointer);cvs.addEventListener('pointercancel',endPointer);
-cvs.addEventListener('pointerleave',()=>{$('#tip').style.display='none';tanG.visible=tanArrow.visible=false;ghost.visible=false;});
+cvs.addEventListener('pointerleave',()=>{$('#tip').style.display='none';ghost.visible=false;});
 cvs.addEventListener('dblclick',e=>{setNDC(e);const b=pickBody();if(b)enterFocus(b);});
 const controls=new THREE.OrbitControls(camera,cvs);controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=0.01;controls.maxDistance=400;controls.zoomSpeed=1.3;controls.rotateSpeed=0.7;
 controls.addEventListener('start',()=>{if(!fly)return;fly=null;});
 
-function showTangent(x,y){const f=ext([x,y,0],null,0.05),u=Math.max(0,-f.V)/SP.V0;const dh=SP.A/(SP.K*SP.V0*(1+u));const hx=dh*f.g[0],hy=dh*f.g[1],h0=hAt(x,y);
- const n=new THREE.Vector3(-hx,-hy,1).normalize();tanG.position.set(x,y,h0);tanG.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);tanG.visible=false;
- const g=Math.hypot(hx,hy);if(g>1e-9){const dir=new THREE.Vector3(-hx/g,-hy/g,-g).normalize();tanArrow.position.set(x,y,h0);tanArrow.setDirection(dir);const l=SP.L*0.12;tanArrow.setLength(l,l*0.3,l*0.18);tanArrow.visible=true;}
- $('#hint').style.opacity=1;$('#hint').textContent='No ponto ('+fmt(x,2)+', '+fmt(y,2)+', 0): V = '+fmt(f.V,3)+' · ∂V/∂x = '+fmt(f.g[0],3)+' · ∂V/∂y = '+fmt(f.g[1],3)+' · seta: −∇V';}
-
 function flyTo(b,mult=7){const R=b.r*Math.max(sizeMul,1);let dir=camera.position.clone().sub(controls.target).normalize();if(dir.z<0.12){dir.z=0.25;dir.normalize();}fly={b,t0:performance.now(),from:controls.target.clone(),fromD:camera.position.distanceTo(controls.target),toD:Math.max(R*mult,0.02),dir};followB=b;fillSel();}
-/* ---------- fórmula ⟶ resultado ---------- */
-const FX=([id,t,f])=>`<div class="fx"><span class="xt">${t}</span><span class="xf">${f}</span><span class="xa" aria-hidden="true">⟶</span><output class="xr" id="${id}">—</output><span class="xs" id="${id}-s"></span></div>`;
-const FXS={
- 'fx-a':[['a-p','Ponto do domínio (posição do astro)','P = (x, y, z) ∈ ℝ³'],['a-v','Valor da função no ponto','V(x, y, z) = −Σ m<sub>j</sub> / √((x − x<sub>j</sub>)² + (y − y<sub>j</sub>)² + (z − z<sub>j</sub>)² + ε²)']],
- 'fx-b':[['b-x','Variando só x','∂V/∂x = Σ m<sub>j</sub>(x − x<sub>j</sub>) / (r<sub>j</sub>² + ε²)<sup>3/2</sup>'],['b-y','Variando só y','∂V/∂y = Σ m<sub>j</sub>(y − y<sub>j</sub>) / (r<sub>j</sub>² + ε²)<sup>3/2</sup>'],['b-z','Variando só z','∂V/∂z = Σ m<sub>j</sub>(z − z<sub>j</sub>) / (r<sub>j</sub>² + ε²)<sup>3/2</sup>'],
-  ['b-num','Conferência numérica de ∂V/∂x','∂V/∂x ≈ [V(x + h, y, z) − V(x − h, y, z)] / 2h']],
- 'fx-c':[['g-v','Gradiente: as parciais num vetor','∇V = (∂V/∂x, ∂V/∂y, ∂V/∂z)'],['g-n','Módulo do gradiente = gravidade','|∇V| = √((∂V/∂x)² + (∂V/∂y)² + (∂V/∂z)²)'],['g-ang','Direção da gravidade g = −∇V','ângulo entre −∇V e a direção até o astro dominante']]};
-for(const [k,rows] of Object.entries(FXS))$('#'+k).innerHTML=rows.map(FX).join('');
-const simpson=(f,a,b,n)=>{n+=n%2;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3;};
-const setFx=(id,r,sub)=>{$('#'+id).textContent=r;const e=$('#'+id+'-s');if(e)e.innerHTML=sub||'';};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const sq=(x,d=3)=>{const t=fmt(x,d);return (x<0||t.includes('e')?'('+t+')':t)+'²';};
-const sumS=(a,d=3)=>a.map((x,i)=>i?(x<0?' − ':' + ')+fmt(Math.abs(x),d):fmt(x,d)).join('');
+
 /* ---------- foco: clicar num astro para vê-lo de perto ---------- */
 const focusMult=b=>b.kind==='ringed'?6.5:b.kind==='bh'?9:b.kind==='star'||b.kind==='pulsar'?4.2:3.6;
-function enterFocus(b){if(!b)return;focusB=b;sel=b;armed=null;syncArm();flyTo(b,focusMult(b));const R=b.r*Math.max(sizeMul,1);controls.minDistance=R*1.25;controls.autoRotate=$('#c-spin').getAttribute('aria-pressed')==='true';controls.autoRotateSpeed=0.5;
+function enterFocus(b){if(!b)return;focusB=b;sel=b;armed=null;syncArm();flyTo(b,focusMult(b));const R=b.r*Math.max(sizeMul,1);controls.minDistance=R*1.25;controls.autoRotate=true;controls.autoRotateSpeed=0.5;
  const info=REAL[b.name];$('#c-name').textContent=b.name;$('#c-type').textContent=info?info.t:(CAT[b.type]||{}).name||'';$('#c-desc').textContent=info?info.d:(DESC[b.kind]||'');
  $('#c-realh').style.display=$('#c-real').style.display=info?'':'none';$('#c-real').innerHTML=info?info.f.map(([k,v])=>`<dt>${k}</dt><dd title="${v}">${v}</dd>`).join(''):'';
- $('#card').style.display='block';$('#c-open').style.display='none';if(innerWidth<900)cardMin(true);$('#hint').style.opacity=1;$('#hint').textContent='Arraste para girar em volta de '+b.name+' · roda aproxima · Esc ou “Visão geral” volta';updateUI();renderQbar();}
+ $('#card').style.display='block';$('#c-open').style.display='none';if(innerWidth<900)cardMin(true);$('#hint').style.opacity=1;$('#hint').textContent='Arraste para girar em volta de '+b.name+' · roda aproxima · Esc ou “Visão geral” volta';updateUI();}
 function exitFocus(){if(!focusB&&$('#card').style.display!=='block')return;focusB=null;followB=null;controls.autoRotate=false;controls.minDistance=0.01;$('#card').style.display='none';$('#c-open').style.display='none';
  let dir=camera.position.clone().sub(controls.target).normalize();if(dir.z<0.3){dir.z=0.5;dir.normalize();}
  fly={b:null,toP:V3([SP.c[0],SP.c[1],0]),t0:performance.now(),from:controls.target.clone(),fromD:camera.position.distanceTo(controls.target),toD:SP.L*2.1,dir};fillSel();syncArm();}
-function renderQbar(){const st=[...B].sort((a,b)=>b.m-a.m)[0];if(!st){$('#qbar').innerHTML='';return;}
- const list=B.filter(b=>b.m>0||b.kind==='comet').sort((a,b)=>len(sub(a.p,st.p))-len(sub(b.p,st.p))).slice(0,14);
- $('#qbar').innerHTML=list.map(b=>`<button data-id="${b.id}" aria-pressed="${b===focusB}"><i style="background:${b.kind==='bh'?'radial-gradient(#000 45%,#ff9d4a 60%)':b.col}"></i>${b.name.replace(/</g,'&lt;')}</button>`).join('');}
-$('#qbar').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const b=B.find(x=>x.id===+t.dataset.id);if(b)enterFocus(b);});
 $('#c-back').addEventListener('click',exitFocus);
 function cardMin(on){$('#card').classList.toggle('min',on);$('#c-min').setAttribute('aria-pressed',on);$('#c-min').textContent=on?'Expandir ▾':'Recolher ▴';}
 $('#c-min').addEventListener('click',()=>cardMin(!$('#card').classList.contains('min')));
 $('#c-x').addEventListener('click',()=>{$('#card').style.display='none';if(focusB)$('#c-open').style.display='block';});
 $('#c-open').addEventListener('click',()=>{$('#c-open').style.display='none';$('#card').style.display='block';cardMin(false);});
-$('#c-spin').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);controls.autoRotate=on&&!!focusB;});
-$('#c-circ').addEventListener('click',()=>{const b=focusB;if(!b)return;b.v=circVel(b.p,b,0,true);b.vis.trail.n=0;accAll();E0=energy().E;updOrbit(b);logEv(b.name+': órbita circular');});
-function relVel(b){const dm=dominant(b);if(!dm||dm.m<b.m)return null;const r=len(sub(b.p,dm.p)),vr=sub(b.v,dm.v);return {dm,r,vr,vc:Math.sqrt((dm.m+b.m)/r)};}
-$('#c-vel').addEventListener('input',e=>{const b=focusB;if(!b)return;const q=relVel(b);if(!q)return;const f=+e.target.value;let dir=len(q.vr)>1e-9?norm(q.vr):norm(sub(circVel(b.p,b,0,false),q.dm.v));
- b.v=add(q.dm.v,mul(dir,f*q.vc));b.vis.trail.n=0;accAll();E0=energy().E;updOrbit(b);$('#c-vel-v').textContent=f.toFixed(2)+'×';});
-$('#c-vel').addEventListener('change',()=>focusB&&logEv(focusB.name+': velocidade orbital = '+(+$('#c-vel').value).toFixed(2)+'× a circular'));
-function updCard(){const b=focusB;if(!b)return;if(!B.includes(b)){exitFocus();return;}const q=relVel(b);const el=b.vis.orbit&&b.vis.orbit.visible&&b.vis.orbit.userData.el;
- const rows=[['Massa','m',b.m?fmt(b.m,5):'≈ 0','']];
- if(!q)rows.push(['Órbita','astro mais pesado','centro','os outros orbitam em volta dele']);
- if(q){const mu=q.dm.m+b.m,v=len(q.vr),eps=v*v/2-mu/q.r,dn=q.dm.name;
-  rows.push(['Distância até '+dn,'r = |P − P<sub>'+dn+'</sub>|',fmt(q.r,3),''],['Velocidade relativa','v = |v − v<sub>'+dn+'</sub>|',fmt(v,3),'']);
-  if(!el)rows.push(['Órbita','','escapa','velocidade acima da de escape']);}
- const f=ext(b.p,b);rows.push(['A · Função no centro do astro','V(x, y, z) = −Σ m<sub>j</sub> / √(r<sub>j</sub>² + ε²)',fmt(f.V,4),''],['B · Derivadas parciais','(∂V/∂x, ∂V/∂y, ∂V/∂z)',v3(f.g,3),''],['C · Gradiente = gravidade','|∇V| = √(V<sub>x</sub>² + V<sub>y</sub>² + V<sub>z</sub>²)',fmt(len(f.g),4),'= √('+f.g.map(x=>sq(x,3)).join(' + ')+')']);
- $('#c-sim').innerHTML=rows.map(([t,fo,r,su])=>`<div class="fx"><span class="xt">${t}</span><span class="xf">${fo}</span><span class="xa" aria-hidden="true">⟶</span><output class="xr">${r}</output><span class="xs">${su}</span></div>`).join('');
- const s=$('#c-vel');s.disabled=!q;if(q&&document.activeElement!==s){const f2=len(q.vr)/q.vc;s.value=Math.min(1.6,f2);$('#c-vel-v').textContent=f2.toFixed(2)+'×';}}
-const st0=()=>{const s=[...B].sort((a,b)=>b.m-a.m)[0];return s&&(s.kind==='star'||s.kind==='pulsar');};
 
 /* ---------- frame ---------- */
-const clock=new THREE.Clock();let lastUI=0,pair=null,frameN=0;
+const clock=new THREE.Clock();let lastUI=0,frameN=0;
 function frame(){requestAnimationFrame(frame);const dtR=Math.min(0.05,clock.getDelta()),now=performance.now();frameN++;
  const days=TIME[+$('#speed').value];
  if(!paused&&B.length&&days){const tot=days*dtR*YEAR/365.25,n=Math.min(80,Math.ceil(Math.abs(tot)/DT)),h=tot/n;for(let k=0;k<n;k++){step(h);if(k%4===3)collide();}collide();}
@@ -811,92 +754,121 @@ function frame(){requestAnimationFrame(frame);const dtR=Math.min(0.05,clock.getD
   if(v.extra.tail){const T=v.extra.tail,st=stars[0];T.tail.visible=!!st;if(st){const away=norm(sub(b.p,st.p)),dS=len(sub(b.p,st.p)),L=Math.min(1.6,0.15+0.9/dS);const pos=T.tail.geometry.attributes.position.array,col=T.tail.geometry.attributes.color.array;
    const side1=norm(cross(away,[0,0,1])),side2=cross(away,side1);for(let i=0;i<T.N;i++){const [s,a1,a2,w]=T.off[i];const ss=(s+now*0.00025*(0.5+w))%1;const sp=ss*L*0.22;const q=add(add(add(P,mul(away,ss*L)),mul(side1,a1*sp)),mul(side2,a2*sp));pos.set(q,i*3);const f=(1-ss)*0.9;col.set([f*0.75,f*0.95,f],i*3);}
    T.tail.geometry.attributes.position.needsUpdate=true;T.tail.geometry.attributes.color.needsUpdate=true;}}
-  if(show.sheet&&b.m>0){drops.push(P[0],P[1],P[2],P[0],P[1],hAt(P[0],P[1])-(show.sit?0:0));}
-  if(show.forces&&(b.m>0||b===sel)){const f=ext(b.p,b),g=len(f.g);if(!v.arrow){v.arrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0xff6b4a);scene.add(v.arrow);}
+  if(show.sheet&&b.m>0){drops.push(P[0],P[1],P[2],P[0],P[1],hAt(P[0],P[1]));}
+  if(show.forces&&(b.m>0||b===sel)){const f=ext(b.p,b),g=len(f.g);if(!v.arrow){v.arrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0x9CC3E6);scene.add(v.arrow);}
    if(g>1e-9){const L=dist*0.07*Math.min(1.6,0.4+0.25*Math.log10(1+g*20));v.arrow.position.set(...P);v.arrow.setDirection(V3(mul(f.g,-1/g)));v.arrow.setLength(L+b.r*k,L*0.28,L*0.16);v.arrow.visible=true;}else v.arrow.visible=false;}
   else if(v.arrow)v.arrow.visible=false;}
  dropLines.geometry.setAttribute('position',new THREE.Float32BufferAttribute(drops,3));dropLines.visible=show.sheet&&!show.sit;
  if(sel&&B.includes(sel)&&sel!==focusB){const P=V3(disp(sel));selRing.visible=true;selRing.position.copy(P);selRing.quaternion.copy(camera.quaternion);selRing.scale.setScalar(sel.r*sel._k*(sel.kind==='ringed'?1.9:sel.kind==='bh'?3.4:1.05)*(1+0.03*Math.sin(now/250)));
   const vl=len(sel.v);if(vl>1e-9){const dist=camera.position.distanceTo(P),L=dist*0.12;velArrow.position.copy(P);velArrow.setDirection(V3(mul(sel.v,1/vl)));velArrow.setLength(L+sel.r*sel._k,L*0.25,L*0.14);velArrow.visible=true;}else velArrow.visible=false;}
  else{selRing.visible=false;velArrow.visible=false;}
- pair=show.lpts?pairInfo():null;
- lpMarks.forEach(({m,l},i)=>{const p=pair&&pair.pts.find(q=>q.name==='L'+(i+1));if(!p){m.visible=false;l.style.display='none';return;}const P=[p.w[0],p.w[1],p.w[2]+(show.sheet&&show.sit?hAt(p.w[0],p.w[1]):0)];m.visible=true;m.position.set(...P);
-  const d=camera.position.distanceTo(m.position);m.scale.setScalar(d*0.012);m.rotation.z+=dtR;m.material.color.set(p.type==='sela'?0xf2c14e:p.type==='máximo'?0xff6b4a:0x5ad1e6);place2D(l,P,8,-8);l.style.color=p.type==='sela'?'#f2c14e':'#ff6b4a';});
- if(pair){const g=pairLine.geometry.attributes.position;g.setXYZ(0,...disp(pair.a));g.setXYZ(1,...disp(pair.b));g.needsUpdate=true;pairLine.computeLineDistances();pairLine.visible=true;}else pairLine.visible=false;
  if(place&&place.drag&&place.Q){const P=V3([place.P[0],place.P[1],place.P[2]+(show.sheet&&show.sit?hAt(place.P[0],place.P[1]):0)]),Q=V3(place.Q).add(new THREE.Vector3(0,0,P.z-place.P[2]));const d=Q.clone().sub(P),l=d.length();if(l>1e-6){aimArrow.position.copy(P);aimArrow.setDirection(d.normalize());aimArrow.setLength(l,l*0.2,l*0.1);aimArrow.visible=true;}}
  for(const b of B){const lb=b.vis.label;const showL=show.names&&b!==focusB&&(b.m>=0.0002||b===sel||b.kind==='comet'||b.kind==='probe'&&b===sel);if(!showL){lb.style.display='none';continue;}place2D(lb,disp(b),8+Math.min(40,b.r*b._k*fpx/Math.max(0.01,camera.position.distanceTo(V3(disp(b))))),0);lb.classList.toggle('sel',b===sel);}
- if(!$('#pane-sim').hidden)renderer.render(scene,camera);
+ updSetas();
+ renderer.render(scene,camera);
  if(now-lastUI>120){lastUI=now;updateUI();}}
 const pv=new THREE.Vector3();
 function place2D(el,P,dx,dy){pv.set(P[0],P[1],P[2]).project(camera);if(pv.z>1||pv.z<-1){el.style.display='none';return;}el.style.display='block';el.style.transform=`translate(${((pv.x+1)/2*W+dx).toFixed(1)}px,${((1-pv.y)/2*H-10+dy).toFixed(1)}px)`;}
 
-/* ---------- UI readouts ---------- */
+/* ---------- a conta em 3 passos, sempre no ponto P ---------- */
+const AX='xyz',CORX=[COR.x,COR.y,COR.z];
+/* cada astro j contribui com V_j = −m/r e ∂V_j = m·(P − P_j)/r³; o maior termo é mostrado com números, o resto somado */
+function termos(P){return B.filter(o=>o.m).map(o=>{const d=sub(P,o.p),r2=dot(d,d)+EPS2,r=Math.sqrt(r2);return {o,d,r,V:-o.m/r,g:mul(d,o.m/(r*r2))};}).sort((a,b)=>a.V-b.V);}
+const resto=(T,fn)=>{if(T.length<2)return '';const s=T.slice(1).reduce((a,t)=>a+fn(t),0);return (s<0?' − ':' + ')+fmt(Math.abs(s),3)+' <i>[outros '+(T.length-1)+']</i>';};
+let lastH='';
 function updateUI(){
- $('#live').style.background=paused||!TIME[+$('#speed').value]?'#71717A':'#4ADE80';$('#hud').textContent=(paused||!TIME[+$('#speed').value]?'Parado · ':'')+'Ano '+(simT/YEAR).toFixed(2)+' · '+B.length+' astros';updCard();
- const b=sel;if(!b||!B.includes(b)){['a-p','a-v','b-x','b-y','b-z','b-num','g-v','g-n','g-ang'].forEach(id=>setFx(id,'—','clique em um astro'));return;}
- const f=ext(b.p,b),g=len(f.g),X='xyz';
- const terms=B.filter(o=>o!==b&&o.m).map(o=>{const d=sub(b.p,o.p),r=Math.sqrt(dot(d,d)+EPS2);return {o,d,r,val:-o.m/r};}).sort((x,y)=>x.val-y.val),t0=terms[0],rest=terms.slice(1).reduce((s,t)=>s+t.val,0);
- setFx('a-p',v3(b.p,3),b.name);
- setFx('a-v',fmt(f.V,4),t0?'= −'+fmt(t0.o.m,4)+' / √('+fmt(len(t0.d),3)+'² + ε²) ['+t0.o.name+']'+(terms.length>1?(rest<0?' − ':' + ')+fmt(Math.abs(rest),4)+' [outros '+(terms.length-1)+']':''):'sem outros astros');
- for(let i=0;i<3;i++)setFx('b-'+X[i],fmt(f.g[i],4),t0?'termo maior ['+t0.o.name+']: '+fmt(t0.o.m,4)+' · ('+fmt(t0.d[i],3)+') / '+fmt(t0.r,3)+'³ · '+(Math.abs(f.g[i])<1e-12?'= 0: V não muda':f.g[i]>0?'> 0: V aumenta se '+X[i]+' crescer':'< 0: V diminui se '+X[i]+' crescer'):'');
- {const h=1e-4,vf=potAt(add(b.p,[h,0,0]),b),vb=potAt(sub(b.p,[h,0,0]),b);setFx('b-num',fmt((vf-vb)/(2*h),4),'= ('+fmt(vf,6)+' − ('+fmt(vb,6)+')) / (2 · 10⁻⁴) · analítica: '+fmt(f.g[0],4));}
- setFx('g-v',v3(f.g,3),'= ('+f.g.map(x=>fmt(x,3)).join(', ')+')');
- setFx('g-n',fmt(g,4),'= √('+f.g.map(x=>sq(x,3)).join(' + ')+')');
- const dm=dominant(b);if(dm&&g>1e-12){const to=sub(dm.p,b.p),ang=Math.acos(Math.max(-1,Math.min(1,-dot(f.g,to)/(g*len(to)))))*180/Math.PI;setFx('g-ang',fmt(ang,1)+'°','−∇V aponta quase para '+dm.name+(ang>5?' (os outros astros desviam um pouco)':''));}
- else setFx('g-ang','—',dm?'':'sem outros astros');}
+ $('#live').style.background=paused||!TIME[+$('#speed').value]?'#71717A':'#4ADE80';$('#hud').textContent=(paused||!TIME[+$('#speed').value]?'Parado · ':'')+'Ano '+(simT/YEAR).toFixed(2)+' · '+B.length+' astros';
+ if(focusB&&!B.includes(focusB))exitFocus();
+ $('#p-xyz').textContent=v3(PT,2);
+ document.querySelectorAll('#passos button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.p===passo));
+ $('#p-ant').disabled=passo===0;$('#p-prox').disabled=passo===2;
+ const T=termos(PT),f=ext(PT,null),t0=T[0];let h;
+ if(!t0)h='<p class="frase">Não há astros com massa: V = 0 em todo lugar.</p>';
+ else if(passo===0){const pc=Math.round(100*t0.V/f.V);
+  h=`<p class="frase">A função V(x, y, z) recebe um ponto do espaço e devolve um número. No lençol, a altura de cada ponto é V: quanto mais fundo, mais negativo e mais forte a atração.</p>
+  <div class="conta"><div class="ch">Valor de V no ponto P</div>
+   <div class="cl">V(P) = − Σ m<sub>j</sub> / r<sub>j</sub></div>
+   <div class="cl s">= − ${fmt(t0.o.m,3)} / ${fmt(t0.r,3)} <i>[${esc(t0.o.name)}]</i>${resto(T,t=>t.V)}</div>
+   <div class="cl r">= <b>${fmt(f.V,3)}</b></div>
+   <p class="leitura">${esc(t0.o.name)} responde por ${pc}% desse valor: é o astro que mais pesa em P. Clique em outro lugar do lençol e veja V mudar.</p></div>`;}
+ else if(passo===1){h='<p class="frase">Uma derivada parcial mede quanto V muda quando só uma coordenada varia e as outras ficam paradas. Na cena, ∂V/∂x e ∂V/∂y viram setas nos seus eixos.</p>'+[0,1,2].map(i=>{const a=AX[i],gi=f.g[i];let le;
+   if(i===2&&Math.abs(gi)<0.02*len(f.g))le='Quase zero: P está no mesmo plano dos astros, então mudar só z quase não muda V. Por isso não tem seta.';
+   else le=(gi>0?'Positiva: andando no sentido +'+a+', V aumenta (o lençol sobe).':'Negativa: andando no sentido +'+a+', V diminui (o lençol desce).')+(i===2?' Fica fora do lençol, por isso não tem seta.':'');
+   return `<div class="conta"><div class="ch"><i class="dot" style="background:${CORX[i]}"></i>∂V/∂${a} <span>(só ${a} varia)</span></div>
+   <div class="cl">= Σ m<sub>j</sub> (${a} − ${a}<sub>j</sub>) / r<sub>j</sub>³</div>
+   <div class="cl s">= ${fmt(t0.o.m,3)} · (${fmt(t0.d[i],3)}) / ${fmt(t0.r,3)}³ <i>[${esc(t0.o.name)}]</i>${resto(T,t=>t.g[i])}</div>
+   <div class="cl r">= <b style="color:${CORX[i]}">${fmt(gi,3)}</b></div><p class="leitura">${le}</p></div>`;}).join('');}
+ else{const g=len(f.g),dm=dominant(null,PT);let ang=0;if(dm&&g>1e-12){const to=sub(dm.p,PT);ang=Math.acos(Math.max(-1,Math.min(1,-dot(f.g,to)/(g*len(to)))))*180/Math.PI;}
+  h=`<p class="frase">O gradiente junta as três parciais num vetor. Ele aponta para onde V mais cresce. A gravidade é o contrário: −∇V.</p>
+  <div class="conta"><div class="ch"><i class="dot" style="background:${COR.g}"></i>Gradiente ∇V</div>
+   <div class="cl">= (∂V/∂x, ∂V/∂y, ∂V/∂z)</div>
+   <div class="cl r">= <b style="color:${COR.g}">${v3(f.g,3)}</b></div>
+   <p class="leitura">Na cena, a seta amarela é a soma das setas de ∂V/∂x e ∂V/∂y: aponta para fora do poço, morro acima.</p></div>
+  <div class="conta"><div class="ch"><i class="dot" style="background:${COR.m}"></i>Gravidade em P: −∇V</div>
+   <div class="cl r">= <b style="color:${COR.m}">${v3(mul(f.g,-1),3)}</b></div>
+   <p class="leitura">${dm?(ang<10?'Aponta para '+esc(dm.name)+': é para lá que um objeto solto em P cairia.':'Aponta para perto de '+esc(dm.name)+', desviada pelos outros astros.'):''}</p></div>
+  <div class="conta"><div class="ch">Intensidade da gravidade |∇V|</div>
+   <div class="cl s">= √(${f.g.map(x=>sq(x,3)).join(' + ')})</div>
+   <div class="cl r">= <b>${fmt(g,3)}</b></div>
+   <p class="leitura">Quanto mais inclinado o lençol em P, maior esse número.</p></div>`;}
+ if(h!==lastH){$('#passo').innerHTML=h;lastH=h;}}
+const irPasso=p=>{passo=Math.max(0,Math.min(2,p));updateUI();};
+document.querySelectorAll('#passos button').forEach(b=>b.addEventListener('click',()=>irPasso(+b.dataset.p)));
+$('#p-ver').addEventListener('click',()=>{if(focusB)exitFocus();followB=null;let dir=camera.position.clone().sub(controls.target).normalize();if(dir.z<0.35){dir.z=0.6;dir.normalize();}fly={b:null,toP:V3([PT[0],PT[1],show.sheet?hAt(PT[0],PT[1]):0]),t0:performance.now(),from:controls.target.clone(),fromD:camera.position.distanceTo(controls.target),toD:SP.L*0.45,dir};});
+$('#p-ant').addEventListener('click',()=>irPasso(passo-1));$('#p-prox').addEventListener('click',()=>irPasso(passo+1));
 
 /* ---------- controls ---------- */
-const groups={};for(const [k,c] of Object.entries(CAT))(groups[c.g]=groups[c.g]||[]).push([k,c]);
-$('#objs').innerHTML=Object.entries(groups).map(([g,list])=>`<p class="grp">${g}</p><div class="objs">${list.map(([k,c])=>`<button class="obj" data-o="${k}" aria-pressed="false" title="m = ${c.m||'≈ 0'}"><i style="background:${c.kind==='bh'?'radial-gradient(#000 45%,#ff9d4a 52%,#000 78%)':c.kind==='star'||c.kind==='pulsar'?`radial-gradient(#fff 10%,${c.col} 60%)`:c.col}"></i><span>${c.name}</span></button>`).join('')}</div>`).join('');
+$('#objs').innerHTML=['sol','buraco','terra','jupiter','asteroide'].map(k=>{const c=CAT[k];return `<button class="obj" data-o="${k}" aria-pressed="false"><i style="background:${c.kind==='bh'?'radial-gradient(#000 45%,#ff9d4a 52%,#000 78%)':c.kind==='star'?`radial-gradient(#fff 10%,${c.col} 60%)`:c.col}"></i><span>${c.name}</span></button>`;}).join('');
 document.querySelectorAll('.obj').forEach(btn=>btn.addEventListener('click',()=>{armed=armed===btn.dataset.o?null:btn.dataset.o;syncArm();}));
-{const gs=[...document.querySelectorAll('#objs .objs')],names=Object.keys(groups);const pick=i=>{gs.forEach((g,j)=>g.classList.toggle('on',j===i));document.querySelectorAll('#cattabs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));};
- $('#cattabs').innerHTML=names.map(g=>'<button>'+(g==='Pequenos corpos'?'Pequenos':g)+'</button>').join('');document.querySelectorAll('#cattabs button').forEach((b,i)=>b.addEventListener('click',()=>pick(i)));pick(1);}
 function syncArm(){$('#hint').style.opacity=1;document.querySelectorAll('.obj').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===armed));box.classList.toggle('arm',!!armed);ghost.visible=false;
- $('#hint').textContent=armed?'Clique para soltar: '+CAT[armed].name+'. Arraste para escolher a velocidade. Esc cancela.':'Arraste para girar · roda aproxima · clique num astro para vê-lo de perto';}
+ $('#hint').textContent=armed?'Clique no lençol para soltar: '+CAT[armed].name+'. Esc cancela.':'Clique no lençol para escolher o ponto P · arraste para girar · roda aproxima · clique num astro para vê-lo de perto';}
 function mixHex(a,b,t){const p=new THREE.Color(a),q=new THREE.Color(b);return '#'+p.lerp(q,t).getHexString();}
-function fillSel(){const s=$('#sel'),list=[...B].sort((a,b)=>b.m-a.m);s.innerHTML='<option value="">Nenhum</option>'+list.filter(b=>b.m>0||b.kind==='probe'||b.kind==='comet'||b===sel).map(b=>`<option value="${b.id}">${b.name.replace(/</g,'&lt;')}</option>`).join('');s.value=sel?sel.id:'';
+function fillSel(){const s=$('#sel'),list=[...B].sort((a,b)=>b.m-a.m);s.innerHTML='<option value="">Nenhum</option>'+list.filter(b=>b.m>0||b.kind==='probe'||b.kind==='comet'||b===sel).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');s.value=sel?sel.id:'';
  const m=sel&&sel.m>0;$('#mass').disabled=!m;$('#mass-l').style.opacity=m?1:.45;if(m){$('#mass').value=Math.log10(sel.m);$('#mass-v').textContent=fmt(sel.m,4);}else $('#mass-v').textContent=sel?'≈ 0 (teste)':'';
- $('#selorb').style.background=!sel?'#333':sel.kind==='bh'?'radial-gradient(circle,#000 0 42%,#F59E5B 52%,rgba(0,0,0,.2) 78%)':'radial-gradient(circle at 34% 30%,'+mixHex(sel.col,'#ffffff',.55)+' 0,'+sel.col+' 48%,'+mixHex(sel.col,'#000000',.6)+' 100%)';renderQbar();['remove','fly','circ','slow','fast','follow'].forEach(id=>$('#'+id).disabled=!sel);$('#follow').setAttribute('aria-pressed',!!followB&&followB===sel);}
+ $('#selorb').style.background=!sel?'#333':sel.kind==='bh'?'radial-gradient(circle,#000 0 42%,#F59E5B 52%,rgba(0,0,0,.2) 78%)':'radial-gradient(circle at 34% 30%,'+mixHex(sel.col,'#ffffff',.55)+' 0,'+sel.col+' 48%,'+mixHex(sel.col,'#000000',.6)+' 100%)';$('#fly').disabled=!sel;}
 $('#sel').addEventListener('change',e=>{sel=B.find(b=>b.id===+e.target.value)||null;fillSel();});
 $('#fly').addEventListener('click',()=>sel&&enterFocus(sel));
-$('#follow').addEventListener('click',()=>{followB=followB===sel?null:sel;fillSel();});
-$('#circ').addEventListener('click',()=>{if(!sel)return;sel.v=circVel(sel.p,sel,0,true);sel.vis.trail.n=0;accAll();E0=energy().E;logEv(sel.name+': órbita circular');});
-const scaleV=k=>{if(!sel)return;const dm=dominant(sel),base=dm?dm.v:[0,0,0];sel.v=add(base,mul(sub(sel.v,base),k));E0=energy().E;logEv(sel.name+(k>1?' acelerado':' freado'));};
-$('#slow').addEventListener('click',()=>scaleV(0.85));$('#fast').addEventListener('click',()=>scaleV(1.15));
-$('#remove').addEventListener('click',()=>{if(!sel)return;logEv(sel.name+' removido');removeBody(sel);sel=null;accAll();E0=energy().E;fillSel();});
 $('#mass').addEventListener('input',e=>{if(!sel||!sel.m)return;sel.m=10**+e.target.value;$('#mass-v').textContent=fmt(sel.m,4);accAll();E0=energy().E;});
 const ICO_PAUSE='<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>',ICO_PLAY='<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11a.8.8 0 0 0 1.2.7l9-5.5a.8.8 0 0 0 0-1.4l-9-5.5A.8.8 0 0 0 4 2.5z"/></svg>';
 $('#play').addEventListener('click',()=>{paused=!paused;$('#play').innerHTML=paused?ICO_PLAY:ICO_PAUSE;$('#play').setAttribute('aria-label',paused?'Continuar':'Pausar');$('#play').setAttribute('aria-pressed',paused);});
 $('#reset').addEventListener('click',()=>loadPreset($('#preset').value));
 $('#center').addEventListener('click',()=>{if(focusB){exitFocus();return;}followB=null;fly=null;const D=SP.L*2.1;const dir=camera.position.clone().sub(controls.target).normalize();controls.target.set(SP.c[0],SP.c[1],0);camera.position.copy(controls.target).addScaledVector(dir,D);fillSel();});
-$('#full').addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():$('#estudio').requestFullscreen();if(p&&p.catch)p.catch(()=>{$('#hint').style.opacity=1;$('#hint').textContent='Tela cheia indisponível aqui: use F11 no navegador.';});}catch(e){}});
-function speedLbl(){const d=TIME[+$('#speed').value];$('#speed-v').textContent=d===0?'parado':d<0?'◀ '+(-d)+' dias/s (ao contrário)':d+(d===1?' dia/s':' dias/s')+(d>=50?' · 1 ano ≈ '+(365/d).toFixed(1)+' s':'');}
+function speedLbl(){const d=TIME[+$('#speed').value];$('#speed-v').textContent=d===0?'parado':d+(d===1?' dia/s':' dias/s')+(d>=50?' · 1 ano ≈ '+(365/d).toFixed(1)+' s':'');}
 $('#speed').addEventListener('input',speedLbl);speedLbl();
-$('#size').addEventListener('input',e=>{sizeMul=+e.target.value;$('#size-v').textContent=sizeMul.toFixed(1)+'×';});
-$('#incl').addEventListener('input',e=>$('#incl-v').textContent=e.target.value+'°');
-$('#hz').addEventListener('input',e=>$('#hz-v').textContent=(+e.target.value).toFixed(2));
-document.querySelectorAll('[data-t]').forEach(btn=>btn.addEventListener('click',()=>{const k=btn.dataset.t;show[k]=!show[k];btn.setAttribute('aria-pressed',show[k]);if(k==='sit'||k==='sheet')B.forEach(b=>b.vis.trail.n=0);if(k==='tan'&&!show.tan){tanG.visible=tanArrow.visible=false;}}));
+document.querySelectorAll('[data-t]').forEach(btn=>btn.addEventListener('click',()=>{const k=btn.dataset.t;show[k]=!show[k];btn.setAttribute('aria-pressed',show[k]);if(k==='sheet')B.forEach(b=>b.vis.trail.n=0);}));
 addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&focusB&&e.target===document.body){if($('#card').style.display==='none')$('#c-open').click();else cardMin(!$('#card').classList.contains('min'));}
- if(e.key==='Escape'){if(focusB&&!armed)exitFocus();armed=null;place=null;syncArm();}if(e.key===' '&&e.target===document.body){e.preventDefault();$('#play').click();}});
-function loadPreset(k){focusB=null;$('#card').style.display='none';controls.autoRotate=false;controls.minDistance=0.01;for(const b of [...B])dropVisual(b);B=[];uid=0;simT=0;seed=11;sel=null;armed=null;followB=null;fly=null;logLines=[];SP.snap=true;
- const s=PRESETS[k]();sel=s;accAll();E0=energy().E;fillSel();syncArm();}
+ if(e.key==='Escape'){if(!$('#tour').hidden){tour(-1);return;}if(focusB&&!armed)exitFocus();armed=null;place=null;syncArm();}if(e.key===' '&&e.target===document.body){e.preventDefault();$('#play').click();}});
+function loadPreset(k){focusB=null;$('#card').style.display='none';controls.autoRotate=false;controls.minDistance=0.01;for(const b of [...B])dropVisual(b);B=[];uid=0;simT=0;seed=11;sel=null;armed=null;followB=null;fly=null;logLines=[];SP.snap=true;PT=PT0.slice();
+ const s=PRESETS[k]();sel=s;accAll();E0=energy().E;fillSel();syncArm();updateUI();}
 $('#preset').addEventListener('change',e=>loadPreset(e.target.value));
 const bgReal=new THREE.Color('#02040a'),bgArc=(()=>{const W=1280,H=800,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#050507';x.fillRect(0,0,W,H);
  [[.78,.22,.65,'46,52,102',.34],[.18,.82,.55,'58,42,78',.22],[.32,.16,.5,'28,52,86',.28],[.92,.88,.45,'23,50,58',.16],[.5,.55,.4,'38,42,72',.2]].forEach(([px,py,r,col,al])=>{const g=x.createRadialGradient(px*W,py*H,0,px*W,py*H,r*W);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(1,'rgba('+col+',0)');x.fillStyle=g;x.fillRect(0,0,W,H);});
  x.save();x.translate(W/2,H*.48);x.rotate(-.18);x.scale(1,.16);const b=x.createRadialGradient(0,0,0,0,0,W*.75);b.addColorStop(0,'rgba(205,210,235,.10)');b.addColorStop(1,'rgba(205,210,235,0)');x.fillStyle=b;x.beginPath();x.arc(0,0,W*.75,0,6.283);x.fill();x.restore();
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
 function setVis(on){arcade=on;box.classList.toggle('arcade',on);scene.background=on?bgArc:bgReal;sheetMat.uniforms.style.value=on?1:0;amb.intensity=on?1.15:0.55;amb.color.set(on?0x6b7088:0x2a3350);
- for(const b of B){const v=b.vis;if(v.halo)v.halo.visible=on;if(v.orbit){v.orbit.material.opacity=on?.28:.45;v.orbit.material.color.set(on?'#ffffff':b.kind==='bh'?'#ff9d4a':b.col);}v.trail.n=0;}SP.snap=true;$('#vis').value=on?'arcade':'real';}
-$('#vis').addEventListener('change',e=>setVis(e.target.value==='arcade'));
+ for(const b of B){const v=b.vis;if(v.halo)v.halo.visible=on;if(v.orbit){v.orbit.material.opacity=on?.28:.45;v.orbit.material.color.set(on?'#ffffff':b.kind==='bh'?'#ff9d4a':b.col);}v.trail.n=0;}SP.snap=true;}
 function resize(){const r=box.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();}
 if(window.ResizeObserver)new ResizeObserver(resize).observe(box);addEventListener('resize',resize);
-$('#contas').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#estudio').classList.toggle('nodet',!on);});
 try{const hd=document.querySelector('#estudio>header'),fit=()=>{if(innerWidth>980)$('#estudio').style.setProperty('--top',(hd.offsetHeight+20)+'px');};if(window.ResizeObserver)new ResizeObserver(fit).observe(hd);addEventListener('resize',fit);fit();}catch(e){console.error(e);}
 try{const st=$('#estudio'),ap=(k,on)=>{st.classList.toggle('hide-'+k,!on);$('#tg-'+k).setAttribute('aria-pressed',on);try{localStorage.setItem('pg-side-'+k,on?'1':'0');}catch(e){}};
  ['l','r'].forEach(k=>{let on=true;try{on=localStorage.getItem('pg-side-'+k)!=='0';}catch(e){}ap(k,on);$('#tg-'+k).addEventListener('click',()=>ap(k,st.classList.contains('hide-'+k)));});
  addEventListener('keydown',e=>{if(e.target!==document.body&&e.target.tagName!=='CANVAS')return;if(e.key==='[')$('#tg-l').click();else if(e.key===']')$('#tg-r').click();});}catch(e){console.error(e);}
 try{const ls=[...document.querySelectorAll('.navlinks a')],ts=ls.map(a=>document.querySelector(a.getAttribute('href')));let raf=0;const cur=()=>{raf=0;const y=innerHeight*.45;let k=-1;ts.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=y)k=i;});if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=ls.length-1;ls.forEach((a,i)=>i===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));};addEventListener('scroll',cur,{passive:true});cur();}catch(e){console.error(e);}
+
+/* ---------- tutorial curto (primeira visita; o botão ? reabre) ---------- */
+const TOUR=[
+ ['O lençol é a função V','Cada astro afunda o lençol. A altura de cada ponto é o valor do potencial gravitacional V(x, y, z) ali: quanto mais fundo, mais forte a atração.',null],
+ ['Escolha um ponto P','Clique em qualquer lugar do lençol. O ponto P aparece na cena, e o painel da direita faz a conta de V nesse ponto, com os números substituídos.','.side-r'],
+ ['Siga os 3 passos','Use “Próximo” no painel para ver as derivadas parciais e o gradiente virarem setas na cena. À esquerda você muda a massa, move ou adiciona astros.','#passos']];
+let tourI=-1;
+function tour(i){document.querySelectorAll('.realce').forEach(e=>e.classList.remove('realce'));tourI=i;
+ if(i<0||i>=TOUR.length){$('#tour').hidden=true;try{localStorage.setItem('pg-tour','1');}catch(e){}return;}
+ const [t,p,alvo]=TOUR[i];$('#tour-n').textContent=(i+1)+' de '+TOUR.length;$('#tour-t').textContent=t;$('#tour-p').textContent=p;$('#tour-next').textContent=i===TOUR.length-1?'Começar':'Próximo';$('#tour').hidden=false;
+ if(alvo){if($('#estudio').classList.contains('hide-r'))$('#tg-r').click();$(alvo).classList.add('realce');}}
+$('#tour-next').addEventListener('click',()=>tour(tourI+1));$('#tour-skip').addEventListener('click',()=>tour(-1));$('#ajuda').addEventListener('click',()=>tour(0));
+
 try{loadPreset('solar');setVis(true);resize();}catch(e){window.pgErro(e.message);}frame();
+try{if(!localStorage.getItem('pg-tour'))tour(0);}catch(e){tour(0);}
 }
 }
 </script>

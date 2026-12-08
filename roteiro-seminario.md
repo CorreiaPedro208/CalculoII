@@ -6,7 +6,7 @@
 **Preparação (antes de começar)**
 - Slides abertos em tela cheia (modo Apresentar). As falas de cada slide também estão nas notas do apresentador.
 - Site aberto em outra aba: `node servidor.js` e http://localhost:8080 no Chrome. **Precisa de internet**: o Three.js e as fontes vêm de CDN.
-- No site: cenário **Sistema Solar**, **Terra** selecionada e chave **Contas** ligada.
+- No site: cenário **Sistema Solar**, painel da direita no **passo 1 · Função**. O tutorial de 3 telas aparece só na primeira visita; o botão **?** do cabeçalho reabre.
 - Plano B: um vídeo curto gravado da demonstração, caso a internet ou o projetor falhem.
 
 | Tempo | Slide | Parte da orientação | Quem |
@@ -57,14 +57,14 @@
 - ∂V/∂x mede quanto V muda quando só x varia.
 - A regra da cadeia aplicada a −m·(r² + ε²)^(−1/2) dá mⱼ(x − xⱼ)/(r² + ε²)^(3/2). O mesmo vale para y e z.
 - **No código:** a função `ext(P)` soma esse termo de cada astro (`g[a] += o.m * d[a] / r3`).
-- **Prova de que está certo:** o painel compara o valor exato com a diferença central [V(x+h) − V(x−h)] / 2h. Na Terra as duas dão −0,6483.
+- **No site:** o passo 2 do painel mostra a fórmula, a conta com os números do astro principal substituídos e o resultado; na cena, ∂V/∂x e ∂V/∂y viram setas nos eixos x e y.
 - **Sinal:** se ∂V/∂x < 0, V diminui quando x cresce.
 
 **Slide 8 · C · Vetor gradiente (8:30–10:00)**
 - ∇V = (∂V/∂x, ∂V/∂y, ∂V/∂z) aponta para onde V mais cresce, ou seja, para longe do astro.
 - A gravidade é o oposto: g = −∇V, e |∇V| é a intensidade.
 - **No código:** `accAll()` usa (posição do outro − minha posição), que já é −∇V. Depois `step(dt)` aplica o método de Verlet a cada quadro.
-- A seção C do painel mostra que −∇V na Terra aponta a cerca de 2° do Sol.
+- No passo 3 do painel, a seta amarela (∇V) é a soma das setas das parciais, e a seta azul (−∇V) aponta para o Sol.
 
 **Slide 9 · Do Cálculo ao código (10:00–10:30)**
 - A cada quadro: avaliar V (A), derivar (B), montar −∇V (C) e andar no tempo com Verlet.
@@ -75,11 +75,12 @@
 Trocar para a aba do site.
 
 **Slide 10 · Sistema em 3D (10:30–14:00)**
-1. Clicar na **Terra**: a câmera voa até ela. Com **Contas** ligada, ler no painel V (A), as três parciais com a conferência numérica (B) e o gradiente com o ângulo até o Sol (C).
-2. No cartão do astro, arrastar **Velocidade orbital** de 1,00 para 1,30: a órbita vira elipse. Acima de 1,41 (≈ √2) a Terra escapa.
-3. Arrastar **Júpiter** para perto da Terra: as seções B e C mudam na hora e as órbitas se bagunçam.
-4. Catálogo → **Buraco negro**, clicar na cena. Passar o mouse no lençol para ver V, ∂V/∂x e ∂V/∂y no ponto e a seta −∇V.
-5. Se sobrar tempo: pôr o **Tempo** ao contrário e ver os planetas voltarem.
+1. Clicar num ponto do lençol entre a Terra e Júpiter: aparece o ponto **P**. Clicar em **Ver de perto**.
+2. **Passo 1 · Função:** ler a frase e a conta, V(P) = −m/r do Sol mais o resto. Mostrar que o Sol responde por quase todo o valor.
+3. **Passo 2 · Parciais:** mostrar as setas de ∂V/∂x e ∂V/∂y na cena, com o valor escrito. Explicar o sinal (positiva: o lençol sobe naquele sentido) e por que ∂V/∂z ≈ 0.
+4. **Passo 3 · Gradiente:** as duas setas se juntam na seta amarela ∇V, morro acima; a seta azul −∇V aponta para o Sol.
+5. Clicar mais perto do Sol: as setas e |∇V| crescem. Depois, no painel da esquerda, aumentar a **Massa** da Terra ou arrastar **Júpiter** para perto de P e ver os números mudarem na hora.
+6. Se sobrar tempo: cenário **Buraco negro** e repetir o passo 3.
 
 **Slide 11 · Laboratório de um astro (14:00–15:30)**
 1. Clicar na aba **Laboratório de um astro** no cabeçalho.
@@ -92,7 +93,7 @@ Trocar para a aba do site.
 **Slide 12 · O que aprendemos (15:30–16:30)**
 - Uma única função V(x, y, z) descreve a gravidade de todos os astros ao mesmo tempo.
 - As derivadas parciais medem a variação em cada eixo. O gradiente as junta, e −∇V é a gravidade que move tudo.
-- A conferência numérica deu confiança de que a derivada feita à mão estava certa.
+- Mostrar a conta com os números substituídos, ligada a setas na cena, deixa claro onde cada conceito é aplicado.
 
 **Slide 13 · Limitações e próximos passos (16:30–18:00)**
 - **Limitações:**
