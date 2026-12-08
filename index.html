@@ -395,6 +395,12 @@ const a = [-grad[0], -grad[1], -grad[2]];   <span class="c">// g = −∇V</span
 
 <footer class="band"><div class="wrap">Projeto de Cálculo II: Cálculo Diferencial de Várias Variáveis. Referência teórica: J. Stewart, <i>Cálculo</i>, vol. 2, capítulo 14. Cena em WebGL com Three.js e shaders GLSL; texturas dos astros geradas por ruído procedural; física e cálculo em JavaScript.</div></footer>
 
+<script>
+window.pgErro=function(msg){var b=document.getElementById('scenebox');if(!b)return;var d=document.getElementById('pg-erro');
+ if(!d){d=document.createElement('div');d.id='pg-erro';d.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:460px;padding:14px 16px;border-radius:12px;background:rgba(48,12,16,.94);border:1px solid #b44;color:#fde3e3;font:13px/1.5 Geist,system-ui,sans-serif';b.appendChild(d);}
+ d.textContent='A cena 3D não conseguiu iniciar neste navegador. Tire uma foto desta mensagem: '+msg+' · '+navigator.userAgent;};
+window.addEventListener('error',function(e){window.pgErro((e.message||'erro desconhecido')+' (linha '+(e.lineno||'?')+')');});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -569,10 +575,10 @@ function updOrbit(b){const v=b.vis;if(!v.orbit)return;const dm=dominant(b);if(!d
 function dropVisual(b){const v=b.vis;if(!v)return;if(v.orbit){scene.remove(v.orbit);v.orbit.geometry.dispose();}scene.remove(v.g);scene.remove(v.trail.line);v.trail.line.geometry.dispose();if(v.extra.tail){scene.remove(v.extra.tail.tail);v.extra.tail.tail.geometry.dispose();}if(v.arrow)scene.remove(v.arrow);v.label.remove();}
 
 function mk(type,p,v,o={}){const c=CAT[type];const cnt=B.filter(b=>b.type===type).length;
- const b={id:++uid,type,name:o.name||(c.name+(cnt?' '+(cnt+1):'')),m:o.m??c.m,r:o.r??c.r,col:o.col||c.col,kind:o.kind||c.kind,p:[...p],v:[...v],a:[0,0,0]};b.vis=makeVisual(b);B.push(b);return b;}
+ const b={id:++uid,type,name:o.name||(c.name+(cnt?' '+(cnt+1):'')),m:o.m!=null?o.m:c.m,r:o.r!=null?o.r:c.r,col:o.col||c.col,kind:o.kind||c.kind,p:[...p],v:[...v],a:[0,0,0]};b.vis=makeVisual(b);B.push(b);return b;}
 function removeBody(b){dropVisual(b);const i=B.indexOf(b);if(i>=0)B.splice(i,1);if(followB===b)followB=null;}
-function orbitAround(c,type,r,phi,inclDeg,o={}){const i=inclDeg*Math.PI/180,m=o.m??CAT[type].m,s=Math.sqrt((c.m+m)/r);
- const p=add(c.p,[r*Math.cos(phi),r*Math.sin(phi)*Math.cos(i),r*Math.sin(phi)*Math.sin(i)]);const v=add(c.v,mul([-Math.sin(phi),Math.cos(phi)*Math.cos(i),Math.cos(phi)*Math.sin(i)],s*(o.f??1)));return mk(type,p,v,o);}
+function orbitAround(c,type,r,phi,inclDeg,o={}){const i=inclDeg*Math.PI/180,m=o.m!=null?o.m:CAT[type].m,s=Math.sqrt((c.m+m)/r);
+ const p=add(c.p,[r*Math.cos(phi),r*Math.sin(phi)*Math.cos(i),r*Math.sin(phi)*Math.sin(i)]);const v=add(c.v,mul([-Math.sin(phi),Math.cos(phi)*Math.cos(i),Math.cos(phi)*Math.sin(i)],s*(o.f!=null?o.f:1)));return mk(type,p,v,o);}
 function zeroMomentum(){let M=0,P=[0,0,0],C=[0,0,0];for(const b of B){M+=b.m;P=add(P,mul(b.v,b.m));C=add(C,mul(b.p,b.m));}if(!M)return;const vc=mul(P,1/M),cc=mul(C,1/M);for(const b of B){b.v=sub(b.v,vc);b.p=sub(b.p,cc);}}
 function setCam(D,pitch,yaw=-1.0){const t=new THREE.Vector3(0,0,0);controls.target.copy(t);camera.position.set(D*Math.cos(pitch)*Math.cos(yaw),D*Math.cos(pitch)*Math.sin(yaw),D*Math.sin(pitch));}
 
@@ -883,14 +889,14 @@ function setVis(on){arcade=on;box.classList.toggle('arcade',on);scene.background
  for(const b of B){const v=b.vis;if(v.halo)v.halo.visible=on;if(v.orbit){v.orbit.material.opacity=on?.28:.45;v.orbit.material.color.set(on?'#ffffff':b.kind==='bh'?'#ff9d4a':b.col);}v.trail.n=0;}SP.snap=true;$('#vis').value=on?'arcade':'real';}
 $('#vis').addEventListener('change',e=>setVis(e.target.value==='arcade'));
 function resize(){const r=box.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();}
-const roScene=new ResizeObserver(resize);roScene.observe(box);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(box);addEventListener('resize',resize);
 $('#contas').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#estudio').classList.toggle('nodet',!on);});
-{const hd=document.querySelector('#estudio>header'),fit=()=>{if(innerWidth>980)$('#estudio').style.setProperty('--top',(hd.offsetHeight+20)+'px');};new ResizeObserver(fit).observe(hd);addEventListener('resize',fit);fit();}
-{const st=$('#estudio'),ap=(k,on)=>{st.classList.toggle('hide-'+k,!on);$('#tg-'+k).setAttribute('aria-pressed',on);try{localStorage.setItem('pg-side-'+k,on?'1':'0');}catch(e){}};
+try{const hd=document.querySelector('#estudio>header'),fit=()=>{if(innerWidth>980)$('#estudio').style.setProperty('--top',(hd.offsetHeight+20)+'px');};if(window.ResizeObserver)new ResizeObserver(fit).observe(hd);addEventListener('resize',fit);fit();}catch(e){console.error(e);}
+try{const st=$('#estudio'),ap=(k,on)=>{st.classList.toggle('hide-'+k,!on);$('#tg-'+k).setAttribute('aria-pressed',on);try{localStorage.setItem('pg-side-'+k,on?'1':'0');}catch(e){}};
  ['l','r'].forEach(k=>{let on=true;try{on=localStorage.getItem('pg-side-'+k)!=='0';}catch(e){}ap(k,on);$('#tg-'+k).addEventListener('click',()=>ap(k,st.classList.contains('hide-'+k)));});
- addEventListener('keydown',e=>{if(e.target!==document.body&&e.target.tagName!=='CANVAS')return;if(e.key==='[')$('#tg-l').click();else if(e.key===']')$('#tg-r').click();});}
-{const ls=[...document.querySelectorAll('.navlinks a')],ts=ls.map(a=>document.querySelector(a.getAttribute('href')));let raf=0;const cur=()=>{raf=0;const y=innerHeight*.45;let k=-1;ts.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=y)k=i;});if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=ls.length-1;ls.forEach((a,i)=>i===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));};addEventListener('scroll',cur,{passive:true});cur();}
-loadPreset('solar');setVis(true);resize();frame();
+ addEventListener('keydown',e=>{if(e.target!==document.body&&e.target.tagName!=='CANVAS')return;if(e.key==='[')$('#tg-l').click();else if(e.key===']')$('#tg-r').click();});}catch(e){console.error(e);}
+try{const ls=[...document.querySelectorAll('.navlinks a')],ts=ls.map(a=>document.querySelector(a.getAttribute('href')));let raf=0;const cur=()=>{raf=0;const y=innerHeight*.45;let k=-1;ts.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=y)k=i;});if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=ls.length-1;ls.forEach((a,i)=>i===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));};addEventListener('scroll',cur,{passive:true});cur();}catch(e){console.error(e);}
+try{loadPreset('solar');setVis(true);resize();}catch(e){window.pgErro(e.message);}frame();
 }
 }
 </script>
